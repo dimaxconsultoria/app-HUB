@@ -1,0 +1,3030 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e1b2e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hub Prime" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Hub Prime — Sistema de Gestão para Corretores</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#fdf2f4',
+              100: '#fce7eb',
+              200: '#f9d0d9',
+              500: '#a8203e',
+              600: '#881337',
+              700: '#6b0f2b',
+              800: '#4c0a1e',
+              900: '#2d0612'
+            },
+            obsidian: {
+              900: '#12131a',
+              800: '#1a1c26',
+              700: '#252836'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f4f5f8;
+      color: #18181b;
+      padding-bottom: calc(74px + var(--safe-bottom));
+      overscroll-behavior-y: none;
+    }
+    @media (min-width: 1024px) {
+      body { padding-bottom: 0; }
+    }
+    input, select, textarea { font-size: 16px !important; }
+    @media (min-width: 768px) {
+      input, select, textarea { font-size: 14px !important; }
+    }
+    .safe-pt { padding-top: max(12px, var(--safe-top)); }
+    .safe-pb { padding-bottom: max(10px, var(--safe-bottom)); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .kanban-col { min-height: 430px; }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+    .pulse-dot::before {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 9999px;
+      background: #ef4444;
+      animation: pulse-ring 1.8s infinite;
+    }
+    .modal-backdrop {
+      background: rgba(15, 17, 26, 0.65);
+      backdrop-filter: blur(4px);
+    }
+    @media (max-width: 639px) {
+      .modal-sheet {
+        margin-top: auto;
+        border-bottom-left-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+        max-height: 92vh;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand-600 selection:text-white">
+
+  <!-- TELA DE ATIVAÇÃO POR LICENÇA & ONBOARDING OFFLINE -->
+  <div id="activationScreen" class="fixed inset-0 z-[100] bg-obsidian-900 text-white flex items-center justify-center p-4 overflow-y-auto hidden">
+    <div class="w-full max-w-lg bg-obsidian-800 border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl my-auto">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-800 flex items-center justify-center font-extrabold text-xl shadow-lg shadow-brand-600/30">
+          HP
+        </div>
+        <div>
+          <span class="text-[11px] uppercase tracking-widest text-brand-200 font-bold">Licença Vitalícia / Membro</span>
+          <h1 class="text-2xl font-extrabold tracking-tight">Hub Prime <span class="text-brand-500">PRO</span></h1>
+        </div>
+      </div>
+
+      <p class="text-sm text-zinc-300 leading-relaxed mb-6">
+        Ative seu acesso exclusivo para desbloquear o CRM Imobiliário, Carteira com Fotos, Régua de Follow-up Editável, Integrações e Estúdio de Documentos A4. Seus dados ficam salvos com privacidade total no seu aparelho.
+      </p>
+
+      <form id="activationForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Chave de Ativação / Código VIP *</label>
+          <input type="text" id="actLicenseKey" required placeholder="Ex: HUBPRIME2026" class="w-full px-4 py-3 rounded-xl bg-obsidian-900 border border-white/15 text-white font-bold uppercase tracking-wider focus:outline-none focus:border-brand-500" />
+          <p class="text-[11px] text-zinc-400 mt-1">Chaves válidas inclusas: <code class="text-brand-200">HUBPRIME2026</code> • <code class="text-brand-200">HUBPRIMEVIP</code> • <code class="text-brand-200">CORRETORPRO</code></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 mb-1">Seu Nome Profissional *</label>
+            <input type="text" id="actName" required placeholder="Ex: Maxi Salgado" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-900 border border-white/15 text-white focus:outline-none focus:border-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 mb-1">CRECI *</label>
+            <input type="text" id="actCreci" required placeholder="Ex: 275165-F" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-900 border border-white/15 text-white focus:outline-none focus:border-brand-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 mb-1">WhatsApp Comercial *</label>
+            <input type="tel" id="actWhatsapp" required placeholder="12999999999" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-900 border border-white/15 text-white focus:outline-none focus:border-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 mb-1">Imobiliária / Marca</label>
+            <input type="text" id="actAgency" value="Hub Prime Corretores Associados" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-900 border border-white/15 text-white focus:outline-none focus:border-brand-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-400 mb-1.5">Como deseja iniciar sua base?</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="cursor-pointer border border-white/15 rounded-xl p-3 bg-obsidian-900/80 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-900/30">
+              <input type="radio" name="actSeedMode" value="demo" checked class="hidden" />
+              <div class="font-bold text-xs text-white">Base com Exemplos</div>
+              <div class="text-[11px] text-zinc-400 mt-0.5">Leads, imóveis e réguas prontos para explorar</div>
+            </label>
+            <label class="cursor-pointer border border-white/15 rounded-xl p-3 bg-obsidian-900/80 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-900/30">
+              <input type="radio" name="actSeedMode" value="clean" class="hidden" />
+              <div class="font-bold text-xs text-white">Base Zerada (Real)</div>
+              <div class="text-[11px] text-zinc-400 mt-0.5">Começar limpo com seus próprios clientes</div>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-600 font-bold text-white shadow-lg shadow-brand-600/30 transition active:scale-[0.99]">
+          Ativar Sistema Hub Prime
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LAYOUT PRINCIPAL -->
+  <div id="appShell" class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- SIDEBAR DESKTOP -->
+    <aside class="hidden lg:flex lg:w-68 lg:flex-col lg:fixed lg:inset-y-0 bg-obsidian-900 text-zinc-300 border-r border-white/10 z-30">
+      <div class="p-5 flex items-center gap-3 border-b border-white/10">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-800 flex items-center justify-center text-white font-extrabold text-lg shadow">
+          HP
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-white tracking-tight text-lg leading-none">Hub Prime</div>
+          <div id="sidebarBrokerInfo" class="text-[11px] text-zinc-400 truncate mt-1">Corretor Autônomo</div>
+        </div>
+      </div>
+
+      <nav id="desktopNav" class="flex-1 px-3 py-4 space-y-1 overflow-y-auto no-scrollbar">
+        <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span>📊</span><span>Dashboard Executivo</span>
+        </button>
+        <button data-tab="crm" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span>🎯</span><span>CRM & Funil de Leads</span>
+        </button>
+        <button data-tab="workflow" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span class="flex items-center gap-3"><span>⚡</span><span>Workflow Follow-up</span></span>
+          <span id="navFollowupBadge" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-red-500/20 text-red-300">0</span>
+        </button>
+        <button data-tab="imoveis" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span>🏠</span><span>Carteira de Imóveis</span>
+        </button>
+        <button data-tab="documentos" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span>📄</span><span>Templates de Documentos</span>
+        </button>
+        <button data-tab="integracoes" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span>🔌</span><span>Integrações & Canais</span>
+        </button>
+        <button data-tab="vendas" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span>🤝</span><span>Vendas & Comissões</span>
+        </button>
+        <button data-tab="financeiro" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span>💰</span><span>Fluxo de Caixa</span>
+        </button>
+        <button data-tab="agenda" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span>📅</span><span>Agenda & Visitas</span>
+        </button>
+        <button data-tab="simuladores" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span>🧮</span><span>Simuladores & Split</span>
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-white/10 space-y-2">
+        <button onclick="openBackupModal()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-zinc-200 transition">
+          <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Modo Offline Seguro</span>
+          <span class="text-brand-200 font-bold">Backup</span>
+        </button>
+        <button onclick="openInstallModal()" class="w-full py-2 rounded-xl bg-brand-600/25 hover:bg-brand-600/40 border border-brand-500/30 text-brand-100 text-xs font-bold transition">
+          📲 Instalar App (Android / iOS)
+        </button>
+      </div>
+    </aside>
+
+    <!-- ÁREA DE CONTEÚDO -->
+    <div class="flex-1 lg:pl-68 flex flex-col min-w-0">
+
+      <!-- HEADER SUPERIOR -->
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-zinc-200 safe-pt">
+        <div class="px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-800 flex items-center justify-center text-white font-extrabold text-sm shrink-0">
+              HP
+            </div>
+            <div class="min-w-0">
+              <h2 id="pageTitle" class="text-base sm:text-lg font-extrabold text-zinc-900 truncate">Dashboard Executivo</h2>
+              <p id="saveStatusIndicator" class="text-[11px] text-emerald-700 font-medium flex items-center gap-1">
+                <span>●</span> Dados salvos localmente no aparelho
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="toggleFollowupDrawer()" class="relative px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold flex items-center gap-1.5 transition">
+              <span>🔔</span>
+              <span class="hidden sm:inline">Radar</span>
+              <span id="headerRadarCount" class="px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold">0</span>
+            </button>
+
+            <button onclick="openBackupModal()" class="px-3 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-bold flex items-center gap-1.5 transition" title="Backup e Perfil">
+              <span>🛡️</span>
+              <span class="hidden md:inline">Backup & Perfil</span>
+            </button>
+
+            <button onclick="openInstallModal()" class="hidden sm:flex px-3 py-2 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 text-white text-xs font-bold items-center gap-1.5 transition">
+              <span>📲</span>
+              <span>App Mobile</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ALERTA SEMANAL DE BACKUP -->
+      <div id="backupReminderBanner" class="hidden mx-4 sm:mx-6 mt-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="text-xs text-amber-950">
+          <strong>⚠️ Lembrete de Segurança:</strong> Faz mais de 7 dias desde seu último backup local. Baixe uma cópia para garantir seus leads e imóveis contra limpeza de cache do navegador.
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="exportBackupJSON()" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold hover:bg-amber-700">Baixar Backup Agora</button>
+          <button onclick="dismissBackupBanner()" class="px-2.5 py-1.5 rounded-lg text-amber-900 text-xs font-semibold hover:bg-amber-200/60">Depois</button>
+        </div>
+      </div>
+
+      <!-- MAIN VIEWS -->
+      <main class="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-6">
+
+        <!-- 1. DASHBOARD -->
+        <section id="tab-dashboard" class="tab-section space-y-6">
+          <!-- Meta Mensal -->
+          <div class="bg-gradient-to-r from-obsidian-900 via-obsidian-800 to-brand-900 text-white rounded-3xl p-5 sm:p-6 shadow-lg">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+              <div>
+                <span class="text-xs uppercase tracking-wider text-brand-200 font-bold">Meta de VGV Mensal</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span id="dashVgvAtual" class="text-2xl sm:text-3xl font-extrabold">R$ 0,00</span>
+                  <span class="text-xs text-zinc-300">de <strong id="dashMetaAlvo">R$ 500.000,00</strong></span>
+                </div>
+              </div>
+              <button onclick="editMonthlyGoal()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold backdrop-blur transition">
+                ✏️ Ajustar Meta
+              </button>
+            </div>
+            <div class="w-full h-3 bg-white/15 rounded-full overflow-hidden">
+              <div id="dashMetaBar" class="h-full bg-gradient-to-r from-brand-500 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-zinc-300 mt-2">
+              <span id="dashMetaPercent">0% atingido</span>
+              <span id="dashMetaFalta">Faltam R$ 500.000,00</span>
+            </div>
+          </div>
+
+          <!-- KPIs -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-zinc-200/80 shadow-sm">
+              <div class="text-xs font-semibold text-zinc-500">Comissões Recebidas</div>
+              <div id="kpiComissaoPaga" class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1">R$ 0,00</div>
+              <div id="kpiComissaoPendente" class="text-[11px] text-zinc-500 mt-1">A receber: R$ 0,00</div>
+            </div>
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-zinc-200/80 shadow-sm">
+              <div class="text-xs font-semibold text-zinc-500">Leads Ativos no Funil</div>
+              <div id="kpiLeadsAtivos" class="text-xl sm:text-2xl font-extrabold text-zinc-900 mt-1">0</div>
+              <div id="kpiTaxaConversao" class="text-[11px] text-brand-600 font-semibold mt-1">Conversão: 0%</div>
+            </div>
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-zinc-200/80 shadow-sm">
+              <div class="text-xs font-semibold text-zinc-500">Imóveis Disponíveis</div>
+              <div id="kpiImoveisAtivos" class="text-xl sm:text-2xl font-extrabold text-zinc-900 mt-1">0</div>
+              <div id="kpiVgvCarteira" class="text-[11px] text-zinc-500 mt-1">Carteira: R$ 0,00</div>
+            </div>
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-zinc-200/80 shadow-sm">
+              <div class="text-xs font-semibold text-zinc-500">Saldo Fluxo de Caixa</div>
+              <div id="kpiSaldoCaixa" class="text-xl sm:text-2xl font-extrabold text-zinc-900 mt-1">R$ 0,00</div>
+              <div class="text-[11px] text-zinc-500 mt-1">Receitas - Despesas</div>
+            </div>
+          </div>
+
+          <!-- Radar de Follow-ups + Gráficos -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-zinc-900 text-sm">⚡ Próximos Follow-ups</h3>
+                <button onclick="switchTab('workflow')" class="text-xs font-bold text-brand-600 hover:underline">Ver todos</button>
+              </div>
+              <div id="dashFollowupList" class="space-y-2.5 flex-1 overflow-y-auto max-h-72"></div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-sm">
+              <h3 class="font-bold text-zinc-900 text-sm mb-3">Funil de Oportunidades</h3>
+              <div class="h-64"><canvas id="chartFunnel"></canvas></div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-sm">
+              <h3 class="font-bold text-zinc-900 text-sm mb-3">Receitas x Despesas</h3>
+              <div class="h-64"><canvas id="chartFinance"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. CRM & FUNIL -->
+        <section id="tab-crm" class="tab-section hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-zinc-200/80">
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="crmSearch" oninput="renderCRM()" placeholder="Buscar lead, telefone ou interesse..." class="px-3.5 py-2 rounded-xl border border-zinc-200 text-sm w-full sm:w-64 focus:outline-none focus:border-brand-500" />
+              <select id="crmFilterOrigin" onchange="renderCRM()" class="px-3 py-2 rounded-xl border border-zinc-200 text-sm bg-white">
+                <option value="">Todas Origens</option>
+                <option value="WhatsApp">WhatsApp</option>
+                <option value="Instagram">Instagram</option>
+                <option value="Portal/Marketplace">Portal/Marketplace</option>
+                <option value="Indicação">Indicação</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="bg-zinc-100 p-1 rounded-xl flex text-xs font-bold">
+                <button id="btnViewKanban" onclick="setCRMView('kanban')" class="px-3 py-1.5 rounded-lg bg-white shadow-sm text-zinc-900">Kanban</button>
+                <button id="btnViewList" onclick="setCRMView('list')" class="px-3 py-1.5 rounded-lg text-zinc-600">Lista</button>
+              </div>
+              <button onclick="openLeadModal()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm">
+                + Novo Lead
+              </button>
+            </div>
+          </div>
+
+          <div id="crmKanbanView" class="flex gap-4 overflow-x-auto pb-4"></div>
+          <div id="crmListView" class="hidden bg-white rounded-2xl border border-zinc-200 overflow-x-auto"></div>
+        </section>
+
+        <!-- 3. WORKFLOW DE FOLLOW-UP EDITÁVEL -->
+        <section id="tab-workflow" class="tab-section hidden space-y-4">
+          <div class="bg-white p-4 rounded-2xl border border-zinc-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button id="subTabTasksBtn" onclick="setWorkflowSubTab('tasks')" class="px-4 py-2 rounded-xl bg-obsidian-900 text-white text-xs font-bold">
+                📋 Fila de Execução
+              </button>
+              <button id="subTabRulesBtn" onclick="setWorkflowSubTab('rules')" class="px-4 py-2 rounded-xl bg-zinc-100 text-zinc-700 text-xs font-bold">
+                ⚙️ Editor de Réguas Editável
+              </button>
+            </div>
+            <div class="flex items-center gap-3">
+              <label class="flex items-center gap-2 text-xs font-semibold text-zinc-700 cursor-pointer">
+                <input type="checkbox" id="autoTriggerToggle" onchange="toggleAutoTrigger(this.checked)" class="rounded text-brand-600 focus:ring-brand-500" />
+                <span>Gerar passos automáticos ao mover etapa</span>
+              </label>
+              <button onclick="openRuleModal()" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold hover:bg-brand-700">
+                + Novo Passo na Régua
+              </button>
+            </div>
+          </div>
+
+          <div id="workflowTasksPane" class="space-y-4"></div>
+          <div id="workflowRulesPane" class="hidden space-y-4"></div>
+        </section>
+
+        <!-- 4. CARTEIRA DE IMÓVEIS (COM UPLOAD DE FOTOS) -->
+        <section id="tab-imoveis" class="tab-section hidden space-y-4">
+          <div class="bg-white p-4 rounded-2xl border border-zinc-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="propSearch" oninput="renderProperties()" placeholder="Buscar código, título ou bairro..." class="px-3.5 py-2 rounded-xl border border-zinc-200 text-sm w-full sm:w-64" />
+              <select id="propFilterStatus" onchange="renderProperties()" class="px-3 py-2 rounded-xl border border-zinc-200 text-sm bg-white">
+                <option value="">Todos Status</option>
+                <option value="Disponível">Disponível</option>
+                <option value="Reservado">Reservado</option>
+                <option value="Vendido">Vendido</option>
+              </select>
+            </div>
+            <button onclick="openPropertyModal()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm">
+              + Cadastrar Imóvel
+            </button>
+          </div>
+
+          <div id="propertiesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- 5. TEMPLATES DE DOCUMENTOS A4 -->
+        <section id="tab-documentos" class="tab-section hidden space-y-4">
+          <div class="bg-white p-4 rounded-2xl border border-zinc-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-extrabold text-zinc-900 text-base">📄 Estúdio de Documentos & Contratos Personalizados</h3>
+              <p class="text-xs text-zinc-500">Selecione um modelo, vincule um Lead e Imóvel para preenchimento automático, edite e gere o PDF timbrado.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="createNewDocTemplate()" class="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-bold">
+                + Novo Modelo
+              </button>
+              <button onclick="duplicateDocTemplate()" class="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-bold">
+                📑 Duplicar
+              </button>
+              <button onclick="sendDocWhatsApp()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                📲 Enviar WhatsApp
+              </button>
+              <button onclick="printDocumentClean()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow">
+                🖨️ Imprimir / Salvar PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <!-- Lista de Modelos & Variáveis -->
+            <div class="xl:col-span-4 space-y-4">
+              <div class="bg-white p-4 rounded-2xl border border-zinc-200/80 space-y-3">
+                <label class="block text-xs font-bold uppercase text-zinc-500">1. Escolha o Modelo</label>
+                <div id="docTemplatesList" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
+              </div>
+
+              <div class="bg-white p-4 rounded-2xl border border-zinc-200/80 space-y-3">
+                <label class="block text-xs font-bold uppercase text-zinc-500">2. Preenchimento Automático (CRM + Carteira)</label>
+                <div>
+                  <label class="block text-[11px] font-semibold text-zinc-600 mb-1">Vincular Cliente / Lead</label>
+                  <select id="docLeadSelect" onchange="renderDocPreview()" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-sm bg-white"></select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-zinc-600 mb-1">Vincular Imóvel</label>
+                  <select id="docPropertySelect" onchange="renderDocPreview()" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-sm bg-white"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-zinc-600 mb-1">Valor Proposta / Sinal</label>
+                    <input type="text" id="docCustomValue" oninput="renderDocPreview()" placeholder="Ex: R$ 420.000,00" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-zinc-600 mb-1">Cidade / Foro</label>
+                    <input type="text" id="docCustomCity" oninput="renderDocPreview()" value="Pindamonhangaba - SP" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-sm" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white p-4 rounded-2xl border border-zinc-200/80 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold uppercase text-zinc-500">3. Editor do Texto & Cláusulas</label>
+                  <button onclick="saveDocTemplateChanges()" class="text-xs font-bold text-brand-600 hover:underline">💾 Salvar Modelo</button>
+                </div>
+                <input type="text" id="docTitleInput" oninput="renderDocPreview()" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-sm font-bold" />
+                <div class="flex flex-wrap gap-1 py-1">
+                  <button type="button" onclick="insertDocTag('{{cliente_nome}}')" class="px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-[10px] font-mono">{{cliente_nome}}</button>
+                  <button type="button" onclick="insertDocTag('{{cliente_telefone}}')" class="px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-[10px] font-mono">{{cliente_telefone}}</button>
+                  <button type="button" onclick="insertDocTag('{{imovel_titulo}}')" class="px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-[10px] font-mono">{{imovel_titulo}}</button>
+                  <button type="button" onclick="insertDocTag('{{imovel_bairro}}')" class="px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-[10px] font-mono">{{imovel_bairro}}</button>
+                  <button type="button" onclick="insertDocTag('{{imovel_valor}}')" class="px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-[10px] font-mono">{{imovel_valor}}</button>
+                  <button type="button" onclick="insertDocTag('{{valor_proposta}}')" class="px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-[10px] font-mono">{{valor_proposta}}</button>
+                  <button type="button" onclick="insertDocTag('{{corretor_nome}}')" class="px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-[10px] font-mono">{{corretor_nome}}</button>
+                  <button type="button" onclick="insertDocTag('{{corretor_creci}}')" class="px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-[10px] font-mono">{{corretor_creci}}</button>
+                </div>
+                <textarea id="docBodyInput" rows="9" oninput="renderDocPreview()" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs font-mono leading-relaxed"></textarea>
+              </div>
+            </div>
+
+            <!-- Pré-visualização Folha A4 -->
+            <div class="xl:col-span-8">
+              <div class="bg-zinc-200/70 p-4 sm:p-8 rounded-2xl border border-zinc-300 overflow-x-auto">
+                <div id="docA4Sheet" class="bg-white w-full max-w-[794px] min-h-[1020px] mx-auto p-8 sm:p-12 shadow-xl border border-zinc-200 text-zinc-900 flex flex-col justify-between">
+                  <!-- Renderizado dinamicamente -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. INTEGRAÇÕES & CANAIS -->
+        <section id="tab-integracoes" class="tab-section hidden space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <!-- WhatsApp -->
+            <div class="bg-white p-5 rounded-2xl border border-zinc-200/80 space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">💬</span>
+                  <div>
+                    <h3 class="font-bold text-zinc-900 text-sm">WhatsApp Business</h3>
+                    <p class="text-[11px] text-emerald-600 font-semibold">● Conectado (Disparo Direto)</p>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-zinc-600 mb-1">Mensagem Padrão de Boas-vindas</label>
+                <textarea id="intWaGreeting" rows="3" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs"></textarea>
+              </div>
+              <button onclick="saveIntegrations()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                Salvar Config. WhatsApp
+              </button>
+            </div>
+
+            <!-- Instagram -->
+            <div class="bg-white p-5 rounded-2xl border border-zinc-200/80 space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-10 h-10 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center text-xl">📸</span>
+                  <div>
+                    <h3 class="font-bold text-zinc-900 text-sm">Instagram Direct & Ads</h3>
+                    <p class="text-[11px] text-zinc-500">Captura rápida de leads</p>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-zinc-600 mb-1">Seu @ Perfil Imobiliário</label>
+                <input type="text" id="intIgHandle" placeholder="@maxisalgadoimv" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs" />
+              </div>
+              <button onclick="simulateInstagramLead()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white text-xs font-bold">
+                ⚡ Simular Lead Capturado do Direct
+              </button>
+            </div>
+
+            <!-- Portais & Feed XML -->
+            <div class="bg-white p-5 rounded-2xl border border-zinc-200/80 space-y-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl">🌐</span>
+                <div>
+                  <h3 class="font-bold text-zinc-900 text-sm">Portais & Feed XML</h3>
+                  <p class="text-[11px] text-zinc-500">ZAP, VivaReal, OLX & Marketplace</p>
+                </div>
+              </div>
+              <p class="text-xs text-zinc-600">Exporte sua carteira com fotos em formato XML padrão VRSync compatível com os principais portais.</p>
+              <button onclick="downloadXMLFeed()" class="w-full py-2.5 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 text-white text-xs font-bold">
+                ⬇️ Baixar Carga Feed XML (.xml)
+              </button>
+            </div>
+          </div>
+
+          <!-- Gerador de Copy para Marketplace / Instagram -->
+          <div class="bg-white p-5 rounded-2xl border border-zinc-200/80 space-y-4">
+            <h3 class="font-bold text-zinc-900 text-sm">✨ Gerador de Anúncio Persuasivo (Instagram / Facebook Marketplace / OLX)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <select id="copyPropertySelect" onchange="generatePropertyCopy()" class="px-3.5 py-2.5 rounded-xl border border-zinc-200 text-sm bg-white md:col-span-2"></select>
+              <button onclick="copyGeneratedAd()" class="py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">
+                📋 Copiar Texto do Anúncio
+              </button>
+            </div>
+            <textarea id="generatedAdText" rows="6" readonly class="w-full p-3.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs leading-relaxed"></textarea>
+          </div>
+        </section>
+
+        <!-- 7. VENDAS & COMISSÕES -->
+        <section id="tab-vendas" class="tab-section hidden space-y-4">
+          <div class="bg-white p-4 rounded-2xl border border-zinc-200/80 flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-zinc-900 text-sm">Fechamentos & Controle de Comissões</h3>
+              <p class="text-xs text-zinc-500">Ao marcar uma comissão como "Paga", ela entra automaticamente no Fluxo de Caixa.</p>
+            </div>
+            <button onclick="openSaleModal()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">
+              + Registrar Venda
+            </button>
+          </div>
+          <div id="salesTableContainer" class="bg-white rounded-2xl border border-zinc-200 overflow-x-auto"></div>
+        </section>
+
+        <!-- 8. FLUXO DE CAIXA -->
+        <section id="tab-financeiro" class="tab-section hidden space-y-4">
+          <div class="bg-white p-4 rounded-2xl border border-zinc-200/80 flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-zinc-900 text-sm">Fluxo de Caixa do Corretor</h3>
+              <p class="text-xs text-zinc-500">Controle de comissões, anúncios patrocinados, combustível e CRECI.</p>
+            </div>
+            <button onclick="openFinanceModal()" class="px-4 py-2 rounded-xl bg-obsidian-900 text-white text-xs font-bold">
+              + Novo Lançamento
+            </button>
+          </div>
+          <div id="financeTableContainer" class="bg-white rounded-2xl border border-zinc-200 overflow-x-auto"></div>
+        </section>
+
+        <!-- 9. AGENDA & VISITAS -->
+        <section id="tab-agenda" class="tab-section hidden space-y-4">
+          <div class="bg-white p-4 rounded-2xl border border-zinc-200/80 flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-zinc-900 text-sm">Agenda de Visitas & Reuniões</h3>
+              <p class="text-xs text-zinc-500">Organize seus atendimentos presenciais e envie confirmação no WhatsApp.</p>
+            </div>
+            <button onclick="openAgendaModal()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">
+              + Agendar Visita
+            </button>
+          </div>
+          <div id="agendaListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- 10. SIMULADORES & SPLIT -->
+        <section id="tab-simuladores" class="tab-section hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Financiamento -->
+          <div class="bg-white p-5 rounded-2xl border border-zinc-200/80 space-y-4">
+            <h3 class="font-bold text-zinc-900 text-base">🏦 Simulador de Financiamento (SAC / PRICE)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-zinc-600 mb-1">Valor do Imóvel (R$)</label>
+                <input type="text" id="simValor" value="450000" oninput="calcFinancing()" class="w-full px-3 py-2 rounded-xl border border-zinc-200" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-zinc-600 mb-1">Entrada (R$)</label>
+                <input type="text" id="simEntrada" value="90000" oninput="calcFinancing()" class="w-full px-3 py-2 rounded-xl border border-zinc-200" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-zinc-600 mb-1">Taxa Juros Anual (%)</label>
+                <input type="number" step="0.1" id="simTaxa" value="10.5" oninput="calcFinancing()" class="w-full px-3 py-2 rounded-xl border border-zinc-200" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-zinc-600 mb-1">Prazo (Meses)</label>
+                <input type="number" id="simPrazo" value="360" oninput="calcFinancing()" class="w-full px-3 py-2 rounded-xl border border-zinc-200" />
+              </div>
+            </div>
+            <div id="simResultBox" class="p-4 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-2 text-sm"></div>
+          </div>
+
+          <!-- Split de Parcerias -->
+          <div class="bg-white p-5 rounded-2xl border border-zinc-200/80 space-y-4">
+            <h3 class="font-bold text-zinc-900 text-base">🤝 Calculadora de Comissão & Split Parceria</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-zinc-600 mb-1">Valor Venda (R$)</label>
+                <input type="text" id="splitValor" value="650000" oninput="calcSplit()" class="w-full px-3 py-2 rounded-xl border border-zinc-200" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-zinc-600 mb-1">Comissão (%)</label>
+                <input type="number" step="0.5" id="splitPerc" value="6" oninput="calcSplit()" class="w-full px-3 py-2 rounded-xl border border-zinc-200" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-zinc-600 mb-1">Sua Parte (%)</label>
+                <input type="number" id="splitShare" value="50" oninput="calcSplit()" class="w-full px-3 py-2 rounded-xl border border-zinc-200" />
+              </div>
+            </div>
+            <div id="splitResultBox" class="p-4 rounded-2xl bg-brand-50 border border-brand-200 space-y-2 text-sm"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION BAR (MOBILE) -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-obsidian-900/95 backdrop-blur border-t border-white/10 text-zinc-400 safe-pb">
+    <div class="grid grid-cols-5 h-16">
+      <button data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-bold">
+        <span class="text-lg">📊</span><span>Início</span>
+      </button>
+      <button data-tab="crm" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-bold">
+        <span class="text-lg">🎯</span><span>CRM</span>
+      </button>
+      <button data-tab="imoveis" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-bold">
+        <span class="text-lg">🏠</span><span>Imóveis</span>
+      </button>
+      <button data-tab="workflow" class="mobile-nav-btn relative flex flex-col items-center justify-center gap-1 text-[10px] font-bold">
+        <span class="text-lg">⚡</span><span>Follow-up</span>
+        <span id="mobileFollowupDot" class="hidden absolute top-2 right-5 w-2 h-2 rounded-full bg-red-500"></span>
+      </button>
+      <button onclick="toggleMobileMoreMenu()" class="flex flex-col items-center justify-center gap-1 text-[10px] font-bold">
+        <span class="text-lg">☰</span><span>Mais</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MENU MOBILE "MAIS" -->
+  <div id="mobileMoreDrawer" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end">
+    <div class="bg-white w-full rounded-t-3xl p-5 safe-pb space-y-3">
+      <div class="flex items-center justify-between pb-2 border-b border-zinc-100">
+        <span class="font-extrabold text-zinc-900">Módulos Hub Prime</span>
+        <button onclick="toggleMobileMoreMenu()" class="p-1.5 rounded-lg bg-zinc-100 text-zinc-600 text-xs font-bold">✕ Fechar</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 text-xs font-bold">
+        <button onclick="switchTab('documentos'); toggleMobileMoreMenu()" class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200 text-left">📄 Documentos A4</button>
+        <button onclick="switchTab('integracoes'); toggleMobileMoreMenu()" class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200 text-left">🔌 Integrações & XML</button>
+        <button onclick="switchTab('vendas'); toggleMobileMoreMenu()" class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200 text-left">🤝 Vendas & Comissões</button>
+        <button onclick="switchTab('financeiro'); toggleMobileMoreMenu()" class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200 text-left">💰 Fluxo de Caixa</button>
+        <button onclick="switchTab('agenda'); toggleMobileMoreMenu()" class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200 text-left">📅 Agenda & Visitas</button>
+        <button onclick="switchTab('simuladores'); toggleMobileMoreMenu()" class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200 text-left">🧮 Simuladores & Split</button>
+        <button onclick="openBackupModal(); toggleMobileMoreMenu()" class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-left">🛡️ Backup & Perfil</button>
+        <button onclick="openInstallModal(); toggleMobileMoreMenu()" class="p-3.5 rounded-2xl bg-brand-50 border border-brand-200 text-brand-900 text-left">📲 Instalar App</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER RADAR DE FOLLOW-UPS -->
+  <div id="followupDrawer" class="fixed inset-0 z-50 hidden modal-backdrop flex justify-end">
+    <div class="bg-white w-full max-w-md h-full p-5 flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-200">
+        <div>
+          <h3 class="font-extrabold text-zinc-900">🔔 Radar de Próximos Passos</h3>
+          <p class="text-xs text-zinc-500">Tarefas vencidas e agendadas para hoje</p>
+        </div>
+        <button onclick="toggleFollowupDrawer()" class="px-3 py-1.5 rounded-xl bg-zinc-100 text-xs font-bold">✕</button>
+      </div>
+      <div id="drawerFollowupContent" class="flex-1 overflow-y-auto py-4 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: CADASTRO / EDIÇÃO DE LEAD -->
+  <div id="leadModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-0 sm:p-4" onclick="handleBackdropClose(event, 'leadModal', true)">
+    <div class="modal-sheet bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl overflow-y-auto" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="leadModalTitle" class="font-extrabold text-lg text-zinc-900">Novo Lead</h3>
+        <button onclick="closeModal('leadModal')" class="w-8 h-8 rounded-full bg-zinc-100 text-zinc-600 font-bold">✕</button>
+      </div>
+      <form id="leadForm" class="space-y-3.5">
+        <input type="hidden" id="leadId" />
+        <div>
+          <label class="block text-xs font-bold text-zinc-600 mb-1">Nome Completo *</label>
+          <input type="text" id="leadName" required class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">WhatsApp / Telefone *</label>
+            <input type="tel" id="leadPhone" required placeholder="12999999999" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Origem</label>
+            <select id="leadOrigin" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 bg-white">
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="Instagram">Instagram</option>
+              <option value="Portal/Marketplace">Portal/Marketplace</option>
+              <option value="Indicação">Indicação</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Etapa do Funil</label>
+            <select id="leadStage" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Orçamento Estimado (R$)</label>
+            <input type="text" id="leadBudget" placeholder="450000" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-600 mb-1">Imóvel / Perfil de Interesse</label>
+          <input type="text" id="leadInterest" placeholder="Ex: Casa 3 dorms em condomínio" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-600 mb-1">Observações</label>
+          <textarea id="leadNotes" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-zinc-200"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('leadModal')" class="px-4 py-2.5 rounded-xl bg-zinc-100 text-xs font-bold">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Salvar Lead</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CADASTRO / EDIÇÃO DE IMÓVEL + UPLOAD DE FOTOS -->
+  <div id="propertyModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-0 sm:p-4" onclick="handleBackdropClose(event, 'propertyModal', true)">
+    <div class="modal-sheet bg-white w-full max-w-2xl rounded-3xl p-6 shadow-2xl overflow-y-auto max-h-[92vh]" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="propertyModalTitle" class="font-extrabold text-lg text-zinc-900">Cadastrar Imóvel</h3>
+        <button onclick="closeModal('propertyModal')" class="w-8 h-8 rounded-full bg-zinc-100 text-zinc-600 font-bold">✕</button>
+      </div>
+      <form id="propertyForm" class="space-y-4">
+        <input type="hidden" id="propId" />
+
+        <!-- ÁREA DE UPLOAD DE FOTOS -->
+        <div class="p-4 rounded-2xl bg-zinc-50 border-2 border-dashed border-zinc-300 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-zinc-800">📸 Fotos do Imóvel (Galeria & Capa)</div>
+              <div class="text-[11px] text-zinc-500">Compressão automática otimizada para celular e XML.</div>
+            </div>
+            <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 text-white text-xs font-bold text-center">
+              + Selecionar / Tirar Fotos
+              <input type="file" id="propPhotoInput" accept="image/*" multiple onchange="handlePropertyPhotoUpload(event)" class="hidden" />
+            </label>
+          </div>
+          <div class="flex gap-2">
+            <input type="url" id="propPhotoUrlInput" placeholder="Ou cole URL externa da foto (https://...)" class="flex-1 px-3 py-1.5 rounded-xl border border-zinc-200 text-xs bg-white" />
+            <button type="button" onclick="addPropertyPhotoUrl()" class="px-3 py-1.5 rounded-xl bg-zinc-200 hover:bg-zinc-300 text-xs font-bold">Adicionar</button>
+          </div>
+          <div id="propPhotoPreviewGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Código</label>
+            <input type="text" id="propCode" placeholder="HP-010" class="w-full px-3 py-2 rounded-xl border border-zinc-200" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Título do Imóvel *</label>
+            <input type="text" id="propTitle" required placeholder="Casa Alto Padrão Cond. Bosque" class="w-full px-3 py-2 rounded-xl border border-zinc-200" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Tipo</label>
+            <select id="propType" class="w-full px-3 py-2 rounded-xl border border-zinc-200 bg-white">
+              <option value="Casa">Casa</option>
+              <option value="Casa em Condomínio">Casa em Condomínio</option>
+              <option value="Apartamento">Apartamento</option>
+              <option value="Terreno / Lote">Terreno / Lote</option>
+              <option value="Comercial">Comercial</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Status</label>
+            <select id="propStatus" class="w-full px-3 py-2 rounded-xl border border-zinc-200 bg-white">
+              <option value="Disponível">Disponível</option>
+              <option value="Reservado">Reservado</option>
+              <option value="Vendido">Vendido</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Bairro *</label>
+            <input type="text" id="propNeighborhood" required placeholder="Centro" class="w-full px-3 py-2 rounded-xl border border-zinc-200" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Cidade</label>
+            <input type="text" id="propCity" value="Pindamonhangaba" class="w-full px-3 py-2 rounded-xl border border-zinc-200" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Valor (R$) *</label>
+            <input type="text" id="propPrice" required placeholder="650000" class="w-full px-3 py-2 rounded-xl border border-zinc-200" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Comissão (%)</label>
+            <input type="number" step="0.5" id="propCommission" value="6" class="w-full px-3 py-2 rounded-xl border border-zinc-200" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Dorms</label>
+            <input type="number" id="propBeds" value="3" class="w-full px-3 py-2 rounded-xl border border-zinc-200" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Área (m²)</label>
+            <input type="number" id="propArea" value="120" class="w-full px-3 py-2 rounded-xl border border-zinc-200" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-zinc-600 mb-1">Descrição / Diferenciais</label>
+          <textarea id="propDesc" rows="2" placeholder="Suíte com closet, área gourmet, esquadrias pretas..." class="w-full px-3 py-2 rounded-xl border border-zinc-200"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('propertyModal')" class="px-4 py-2.5 rounded-xl bg-zinc-100 text-xs font-bold">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Salvar Imóvel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL LIGHTBOX GALERIA DE FOTOS -->
+  <div id="lightboxModal" class="fixed inset-0 z-[60] hidden bg-black/90 flex flex-col items-center justify-center p-4" onclick="closeModal('lightboxModal')">
+    <div class="w-full max-w-4xl flex items-center justify-between text-white mb-3" onclick="event.stopPropagation()">
+      <span id="lightboxCaption" class="text-sm font-bold truncate"></span>
+      <button onclick="closeModal('lightboxModal')" class="px-3 py-1.5 rounded-xl bg-white/15 text-xs font-bold">✕ Fechar</button>
+    </div>
+    <div class="relative max-w-4xl w-full flex items-center justify-center" onclick="event.stopPropagation()">
+      <img id="lightboxImage" src="" alt="Foto do imóvel" class="max-h-[75vh] rounded-2xl object-contain shadow-2xl" />
+    </div>
+    <div id="lightboxThumbs" class="flex gap-2 mt-4 overflow-x-auto max-w-full py-1" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- MODAL: REGRA DE WORKFLOW EDITÁVEL -->
+  <div id="ruleModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-0 sm:p-4" onclick="handleBackdropClose(event, 'ruleModal', true)">
+    <div class="modal-sheet bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl overflow-y-auto" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="ruleModalTitle" class="font-extrabold text-lg text-zinc-900">Passo do Workflow</h3>
+        <button onclick="closeModal('ruleModal')" class="w-8 h-8 rounded-full bg-zinc-100 text-zinc-600 font-bold">✕</button>
+      </div>
+      <form id="ruleForm" class="space-y-3.5">
+        <input type="hidden" id="ruleId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Etapa Gatilho</label>
+            <select id="ruleStage" class="w-full px-3 py-2.5 rounded-xl border border-zinc-200 bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Prazo (Dias após entrada: D+)</label>
+            <input type="number" min="0" id="ruleDays" value="0" required class="w-full px-3 py-2.5 rounded-xl border border-zinc-200" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Título da Ação *</label>
+            <input type="text" id="ruleTitle" required placeholder="Ex: Primeiro contato + envio opções" class="w-full px-3 py-2.5 rounded-xl border border-zinc-200" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Prioridade</label>
+            <select id="rulePriority" class="w-full px-3 py-2.5 rounded-xl border border-zinc-200 bg-white">
+              <option value="Alta">Alta</option>
+              <option value="Média">Média</option>
+              <option value="Baixa">Baixa</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-600 mb-1">Script WhatsApp (Use {nome}, {interesse}, {orcamento})</label>
+          <textarea id="ruleScript" rows="4" required class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('ruleModal')" class="px-4 py-2.5 rounded-xl bg-zinc-100 text-xs font-bold">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Salvar Passo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: REGISTRAR VENDA -->
+  <div id="saleModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-0 sm:p-4" onclick="handleBackdropClose(event, 'saleModal', false)">
+    <div class="modal-sheet bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-extrabold text-lg text-zinc-900">Registrar Venda / Fechamento</h3>
+        <button onclick="closeModal('saleModal')" class="w-8 h-8 rounded-full bg-zinc-100 font-bold">✕</button>
+      </div>
+      <form id="saleForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-zinc-600 mb-1">Cliente Comprador *</label>
+          <input type="text" id="saleClient" required class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-600 mb-1">Imóvel Vendido *</label>
+          <input type="text" id="saleProperty" required class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Valor Venda (R$) *</label>
+            <input type="text" id="saleValue" required placeholder="500000" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Sua Comissão (R$) *</label>
+            <input type="text" id="saleCommission" required placeholder="15000" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-600 mb-1">Status Recebimento</label>
+          <select id="saleStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 bg-white">
+            <option value="Pendente">A Receber (Pendente)</option>
+            <option value="Pago">Pago (Lançar no Caixa)</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white text-xs font-bold">Confirmar Venda</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: FLUXO DE CAIXA -->
+  <div id="financeModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-0 sm:p-4" onclick="handleBackdropClose(event, 'financeModal', false)">
+    <div class="modal-sheet bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-extrabold text-lg text-zinc-900">Novo Lançamento Financeiro</h3>
+        <button onclick="closeModal('financeModal')" class="w-8 h-8 rounded-full bg-zinc-100 font-bold">✕</button>
+      </div>
+      <form id="financeForm" class="space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Tipo</label>
+            <select id="finType" class="w-full px-3 py-2.5 rounded-xl border border-zinc-200 bg-white">
+              <option value="Receita">Receita (+)</option>
+              <option value="Despesa">Despesa (-)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Valor (R$) *</label>
+            <input type="text" id="finAmount" required placeholder="250" class="w-full px-3 py-2.5 rounded-xl border border-zinc-200" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-600 mb-1">Descrição *</label>
+          <input type="text" id="finDesc" required placeholder="Ex: Tráfego Pago Instagram / Combustível" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-600 mb-1">Data</label>
+          <input type="date" id="finDate" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-obsidian-900 text-white text-xs font-bold">Salvar Lançamento</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: AGENDA -->
+  <div id="agendaModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-0 sm:p-4" onclick="handleBackdropClose(event, 'agendaModal', false)">
+    <div class="modal-sheet bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-extrabold text-lg text-zinc-900">Agendar Visita / Compromisso</h3>
+        <button onclick="closeModal('agendaModal')" class="w-8 h-8 rounded-full bg-zinc-100 font-bold">✕</button>
+      </div>
+      <form id="agendaForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-zinc-600 mb-1">Cliente *</label>
+          <input type="text" id="agClient" required class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-600 mb-1">Imóvel / Local *</label>
+          <input type="text" id="agPlace" required class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Data *</label>
+            <input type="date" id="agDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Horário *</label>
+            <input type="time" id="agTime" value="10:00" required class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white text-xs font-bold">Salvar na Agenda</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BACKUP, ARMAZENAMENTO & PERFIL DO CORRETOR -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-0 sm:p-4" onclick="handleBackdropClose(event, 'backupModal', false)">
+    <div class="modal-sheet bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl overflow-y-auto max-h-[92vh]" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-extrabold text-lg text-zinc-900">🛡️ Backup Local, Licença & Perfil</h3>
+        <button onclick="closeModal('backupModal')" class="w-8 h-8 rounded-full bg-zinc-100 font-bold">✕</button>
+      </div>
+
+      <div class="space-y-5">
+        <!-- Uso de Armazenamento -->
+        <div class="p-4 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-2">
+          <div class="flex justify-between text-xs font-bold">
+            <span>Armazenamento Local (Aparelho)</span>
+            <span id="storageUsageText">0 KB / 5.0 MB</span>
+          </div>
+          <div class="w-full h-2.5 bg-zinc-200 rounded-full overflow-hidden">
+            <div id="storageUsageBar" class="h-full bg-emerald-500 rounded-full" style="width: 5%"></div>
+          </div>
+          <p class="text-[11px] text-zinc-500">Seus dados e fotos ficam salvos com segurança no navegador deste dispositivo.</p>
+        </div>
+
+        <!-- Botões Backup -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button onclick="exportBackupJSON()" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+            ⬇️ Exportar Backup (.JSON)
+          </button>
+          <label class="cursor-pointer py-3 px-4 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 text-white text-xs font-bold text-center">
+            ⬆️ Restaurar Backup (.JSON)
+            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+          </label>
+        </div>
+
+        <!-- Dados do Corretor (Assinam Documentos A4) -->
+        <form id="profileUpdateForm" class="space-y-3 pt-3 border-t border-zinc-200">
+          <div class="text-xs font-extrabold uppercase text-zinc-500">Dados Profissionais (Assinatura Documentos)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-600 mb-1">Nome Completo</label>
+              <input type="text" id="profName" required class="w-full px-3 py-2 rounded-xl border border-zinc-200" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-600 mb-1">CRECI</label>
+              <input type="text" id="profCreci" required class="w-full px-3 py-2 rounded-xl border border-zinc-200" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-600 mb-1">WhatsApp</label>
+              <input type="tel" id="profWhatsapp" required class="w-full px-3 py-2 rounded-xl border border-zinc-200" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-600 mb-1">Marca / Imobiliária</label>
+              <input type="text" id="profAgency" class="w-full px-3 py-2 rounded-xl border border-zinc-200" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Atualizar Perfil</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: INSTALAR APP ANDROID / IOS -->
+  <div id="installModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-0 sm:p-4" onclick="handleBackdropClose(event, 'installModal', false)">
+    <div class="modal-sheet bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg text-zinc-900">📲 Instalar Hub Prime no Celular</h3>
+        <button onclick="closeModal('installModal')" class="w-8 h-8 rounded-full bg-zinc-100 font-bold">✕</button>
+      </div>
+      <div id="androidInstallBox" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
+        <div class="text-xs font-bold text-emerald-900">Instalação Direta Disponível (Android / Chrome)</div>
+        <button onclick="triggerPWAInstall()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">
+          Instalar Aplicativo Agora
+        </button>
+      </div>
+      <div class="space-y-3 text-xs text-zinc-700">
+        <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200">
+          <div class="font-extrabold text-zinc-900 mb-1">🍎 No iPhone / iPad (Safari):</div>
+          <p>1. Abra este link no navegador <strong>Safari</strong>.<br/>2. Toque no ícone <strong>Compartilhar</strong> (quadrado com seta para cima).<br/>3. Role e toque em <strong>"Adicionar à Tela de Início"</strong>.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200">
+          <div class="font-extrabold text-zinc-900 mb-1">🤖 No Android (Chrome):</div>
+          <p>1. Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito.<br/>2. Selecione <strong>"Instalar aplicativo"</strong> ou <strong>"Adicionar à tela inicial"</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-6 right-4 z-[70] hidden bg-obsidian-900 text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-bold border border-white/10"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO DE LICENÇAS & CONSTANTES DO SISTEMA
+    // =========================================================================
+    const STORAGE_KEY = 'hubprime_offline_pro_v2';
+    const LICENSE_KEY = 'hubprime_license_active_v2';
+    const VALID_LICENSE_KEYS = ['HUBPRIME2026', 'HUBPRIMEVIP', 'CORRETORPRO', 'HUBPRIME10'];
+    const FUNNEL_STAGES = [
+      'Novo Lead',
+      'Atendimento Iniciado',
+      'Visita Agendada',
+      'Proposta Enviada',
+      'Negociação / Documentação',
+      'Fechado / Ganho'
+    ];
+
+    let state = null;
+    let currentTab = 'dashboard';
+    let crmViewMode = 'kanban';
+    let workflowSubTab = 'tasks';
+    let tempPropertyPhotos = [];
+    let selectedDocTemplateId = null;
+    let deferredPrompt = null;
+    let chartFunnelInstance = null;
+    let chartFinanceInstance = null;
+
+    // =========================================================================
+    // UTILITÁRIOS DE SEGURANÇA, FORMATAÇÃO E PARSING
+    // =========================================================================
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function parseCurrencyBR(val) {
+      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+      if (!val) return 0;
+      let clean = String(val).replace(/[^\d,.-]/g, '').trim();
+      if (!clean) return 0;
+      if (clean.includes(',') && clean.includes('.')) {
+        clean = clean.replace(/\./g, '').replace(',', '.');
+      } else if (clean.includes(',')) {
+        clean = clean.replace(',', '.');
+      }
+      const num = parseFloat(clean);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function formatBRL(val) {
+      const num = parseCurrencyBR(val);
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function todayISO(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return d.toISOString().split('T')[0];
+    }
+
+    function formatDateBR(iso) {
+      if (!iso) return '-';
+      const parts = String(iso).split('T')[0].split('-');
+      if (parts.length !== 3) return iso;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    // =========================================================================
+    // TEMPLATES DE DOCUMENTOS PADRÃO (8 MODELOS COMPLETOS)
+    // =========================================================================
+    function getDefaultDocTemplates() {
+      return [
+        {
+          id: 'doc_proposta',
+          title: 'Proposta com Intenção de Compra',
+          body: `PROPOSTA DE COMPRA DE IMÓVEL COM INTENÇÃO DE NEGÓCIO\n\nPelo presente instrumento particular, o(a) PROPONENTE {{cliente_nome}}, telefone {{cliente_telefone}}, apresenta sua proposta firme para aquisição do imóvel abaixo caracterizado:\n\n1. OBJETO: {{imovel_titulo}}, localizado no bairro {{imovel_bairro}} ({{cidade_foro}}), avaliado em {{imovel_valor}}.\n2. VALOR PROPOSTO: {{valor_proposta}}, a ser pago mediante sinal de princípio de pagamento e saldo via financiamento bancário / recursos próprios.\n3. VALIDADE: Esta proposta tem validade de 72 (setenta e duas) horas a contar da assinatura.\n4. INTERMEDIAÇÃO: Negociação intermediada por {{corretor_nome}} — CRECI {{corretor_creci}} ({{imobiliaria}}).\n\n{{cidade_foro}}, {{data_extenso}}.`
+        },
+        {
+          id: 'doc_captacao',
+          title: 'Ficha de Captação & Autorização de Venda',
+          body: `AUTORIZAÇÃO DE INTERMEDIAÇÃO IMOBILIÁRIA\n\nPROPRIETÁRIO(A): {{cliente_nome}} — Contato: {{cliente_telefone}}\nIMÓVEL: {{imovel_titulo}} — Bairro {{imovel_bairro}} — {{cidade_foro}}.\nVALOR DE VENDA: {{imovel_valor}}.\n\nO(A) PROPRIETÁRIO(A) autoriza {{corretor_nome}} (CRECI {{corretor_creci}} — {{imobiliaria}}) a promover a divulgação publicitária, fotos, vídeos e visitas ao imóvel acima descrito, fazendo jus aos honorários profissionais de 6% (seis por cento) sobre o valor efetivo da transação.\n\n{{cidade_foro}}, {{data_extenso}}.`
+        },
+        {
+          id: 'doc_visita',
+          title: 'Ficha de Visita ao Imóvel',
+          body: `TERMO DE VISITAÇÃO E APRESENTAÇÃO DE IMÓVEL\n\nDeclaro para os devidos fins que nesta data visitei o imóvel {{imovel_titulo}}, situado em {{imovel_bairro}} ({{cidade_foro}}), ofertado por {{imovel_valor}}, devidamente acompanhado(a) pelo(a) corretor(a) {{corretor_nome}} (CRECI {{corretor_creci}}).\n\nReconheço que a apresentação inicial ocorreu por intermédio exclusivo do profissional acima identificado.\n\nVISITANTE: {{cliente_nome}} — Tel: {{cliente_telefone}}\n{{cidade_foro}}, {{data_extenso}}.`
+        },
+        {
+          id: 'doc_chaves',
+          title: 'Termo de Entrega de Chaves & Vistoria',
+          body: `TERMO DE ENTREGA DE CHAVES E IMISSÃO NA POSSE\n\nPelo presente termo, {{cliente_nome}} (Tel: {{cliente_telefone}}) declara receber nesta data as chaves de acesso do imóvel {{imovel_titulo}}, localizado em {{imovel_bairro}} ({{cidade_foro}}), após vistoria presencial e conferência do estado de conservação.\n\nAcompanhou o ato: {{corretor_nome}} — CRECI {{corretor_creci}} ({{imobiliaria}}).\n\n{{cidade_foro}}, {{data_extenso}}.`
+        },
+        {
+          id: 'doc_parceria',
+          title: 'Contrato de Parceria & Co-Corretagem (Split)',
+          body: `TERMO DE PARCERIA IMOBILIÁRIA (CO-CORRETAGEM)\n\nDe um lado {{corretor_nome}} (CRECI {{corretor_creci}}) e de outro lado o(a) Corretor(a) Parceiro(a) {{cliente_nome}} (Contato {{cliente_telefone}}), ajustam parceria para comercialização do imóvel {{imovel_titulo}} ({{imovel_bairro}}), valor {{imovel_valor}}.\n\nFica pactuada a divisão de 50% (cinquenta por cento) dos honorários líquidos para cada parte no ato do recebimento da comissão.\n\n{{cidade_foro}}, {{data_extenso}}.`
+        },
+        {
+          id: 'doc_sinal',
+          title: 'Recibo de Sinal / Arras Confirmatórias',
+          body: `RECIBO DE SINAL DE NEGÓCIO E PRINCÍPIO DE PAGAMENTO\n\nRecebemos de {{cliente_nome}} (Tel: {{cliente_telefone}}) a importância de {{valor_proposta}} a título de sinal de negócio (Arras Confirmatórias, nos termos dos arts. 417 a 420 do Código Civil) referente à reserva e compra do imóvel {{imovel_titulo}}, situado em {{imovel_bairro}}, cujo valor total ajustado é de {{imovel_valor}}.\n\nIntermediação: {{corretor_nome}} — CRECI {{corretor_creci}}.\n\n{{cidade_foro}}, {{data_extenso}}.`
+        },
+        {
+          id: 'doc_checklist',
+          title: 'Checklist de Documentação (Compra & Venda)',
+          body: `CHECKLIST DE DOCUMENTAÇÃO PARA ESCRITURA / FINANCIAMENTO\n\nCliente: {{cliente_nome}} | Imóvel: {{imovel_titulo}} ({{imovel_bairro}})\n\n[ ] RG e CPF / CNH (Compradores e Vendedores)\n[ ] Certidão de Nascimento ou Casamento Atualizada (90 dias)\n[ ] Comprovante de Residência e Profissão\n[ ] Matrícula Atualizada do Imóvel com Ônus e Ações\n[ ] Carnê de IPTU e Certidão Negativa de Débitos Municipais\n[ ] Certidões Negativas Federais, Trabalhistas e Distribuidor Cível\n\nResponsável pelo atendimento: {{corretor_nome}} — CRECI {{corretor_creci}}.`
+        },
+        {
+          id: 'doc_drone',
+          title: 'Autorização de Captação de Imagem & Drone',
+          body: `AUTORIZAÇÃO PARA PRODUÇÃO AUDIOVISUAL E CAPTAÇÃO AÉREA\n\nAutorizo {{corretor_nome}} (CRECI {{corretor_creci}} — {{imobiliaria}}) a realizar fotografias internas, externas e filmagens aéreas com drone do imóvel {{imovel_titulo}} ({{imovel_bairro}}), exclusivamente para divulgação comercial em portais imobiliários, redes sociais e apresentações a compradores.\n\nProprietário(a): {{cliente_nome}} — {{cliente_telefone}}\n{{cidade_foro}}, {{data_extenso}}.`
+        }
+      ];
+    }
+
+    // =========================================================================
+    // RÉGUAS DE WORKFLOW PADRÃO
+    // =========================================================================
+    function getDefaultWorkflowRules() {
+      return [
+        {
+          id: 'rule_1',
+          stage: 'Novo Lead',
+          days: 0,
+          title: 'Abordagem Imediata (Boas-vindas)',
+          priority: 'Alta',
+          script: 'Olá {nome}! Tudo bem? Aqui é o corretor da Hub Prime. Vi seu interesse em {interesse} (faixa de {orcamento}). Posso te enviar 3 opções selecionadas agora?'
+        },
+        {
+          id: 'rule_2',
+          stage: 'Novo Lead',
+          days: 1,
+          title: 'Follow-up D+1 com Opção Destaque',
+          priority: 'Média',
+          script: 'Oi {nome}, passando para saber se conseguiu ver as opções que separei para você. Surgiu uma oportunidade excelente no perfil que procura!'
+        },
+        {
+          id: 'rule_3',
+          stage: 'Visita Agendada',
+          days: 0,
+          title: 'Confirmação de Visita & Localização',
+          priority: 'Alta',
+          script: 'Olá {nome}! Confirmando nossa visita para conhecer o imóvel de seu interesse. Qualquer dúvida no trajeto estou à disposição!'
+        },
+        {
+          id: 'rule_4',
+          stage: 'Proposta Enviada',
+          days: 1,
+          title: 'Retorno da Proposta Apresentada',
+          priority: 'Alta',
+          script: 'Olá {nome}, tudo bem? Conseguiu alinhar os detalhes da proposta? Estou em contato com o proprietário para defendermos a melhor condição para você.'
+        }
+      ];
+    }
+
+    // =========================================================================
+    // ESTADO INICIAL (DEMO OU ZERADO) + NORMALIZAÇÃO BLINDADA
+    // =========================================================================
+    function buildInitialState(profile, demo = true) {
+      const base = {
+        profile: {
+          name: profile?.name || 'Corretor Hub Prime',
+          creci: profile?.creci || '000000-F',
+          whatsapp: profile?.whatsapp || '',
+          agency: profile?.agency || 'Hub Prime Corretores Associados'
+        },
+        monthlyGoal: 650000,
+        lastBackupDate: todayISO(0),
+        autoTriggerWorkflow: true,
+        integrations: {
+          waGreeting: 'Olá! Sou corretor associado Hub Prime. Como posso ajudar você a encontrar seu imóvel ideal?',
+          igHandle: '@hubprimeimv'
+        },
+        leads: [],
+        properties: [],
+        workflowRules: getDefaultWorkflowRules(),
+        followups: [],
+        sales: [],
+        finance: [],
+        agenda: [],
+        docTemplates: getDefaultDocTemplates()
+      };
+
+      if (demo) {
+        const l1 = uid('lead');
+        const l2 = uid('lead');
+        const l3 = uid('lead');
+        base.leads = [
+          {
+            id: l1,
+            name: 'Carlos Eduardo Mendes',
+            phone: '12991234567',
+            origin: 'Instagram',
+            stage: 'Visita Agendada',
+            budget: 650000,
+            interest: 'Casa 3 dorms Condomínio Bosque',
+            notes: 'Busca mudança em 60 dias, entrada de 40%.',
+            createdAt: todayISO(-2)
+          },
+          {
+            id: l2,
+            name: 'Fernanda Oliveira',
+            phone: '12998765432',
+            origin: 'WhatsApp',
+            stage: 'Novo Lead',
+            budget: 380000,
+            interest: 'Apartamento 2 dorms com varanda gourmet',
+            notes: 'Primeiro imóvel, vai usar FGTS.',
+            createdAt: todayISO(0)
+          },
+          {
+            id: l3,
+            name: 'Roberto & Mariana Costa',
+            phone: '12997778899',
+            origin: 'Portal/Marketplace',
+            stage: 'Proposta Enviada',
+            budget: 820000,
+            interest: 'Sobrado moderno com piscina',
+            notes: 'Proposta de R$ 790 mil em análise.',
+            createdAt: todayISO(-5)
+          }
+        ];
+
+        base.properties = [
+          {
+            id: uid('prop'),
+            code: 'HP-101',
+            title: 'Casa Alto Padrão — Cond. Bosque da Imperatriz',
+            type: 'Casa em Condomínio',
+            status: 'Disponível',
+            neighborhood: 'Bosque da Imperatriz',
+            city: 'Pindamonhangaba',
+            price: 650000,
+            commissionPercent: 6,
+            beds: 3,
+            area: 175,
+            desc: '3 dorms sendo 1 suíte com closet, cozinha integrada com ilha, área gourmet com churrasqueira e esquadrias pretas.',
+            coverPhoto: '',
+            photos: []
+          },
+          {
+            id: uid('prop'),
+            code: 'HP-102',
+            title: 'Apartamento Moderno — Vista Serra',
+            type: 'Apartamento',
+            status: 'Disponível',
+            neighborhood: 'Centro',
+            city: 'Pindamonhangaba',
+            price: 390000,
+            commissionPercent: 6,
+            beds: 2,
+            area: 72,
+            desc: '2 dormitórios (1 suíte), varanda gourmet, 2 vagas cobertas e lazer completo.',
+            coverPhoto: '',
+            photos: []
+          }
+        ];
+
+        base.followups = [
+          {
+            id: uid('fu'),
+            leadId: l2,
+            title: 'Abordagem Imediata (Boas-vindas)',
+            dueDate: todayISO(0),
+            priority: 'Alta',
+            script: 'Olá Fernanda Oliveira! Tudo bem? Aqui é o corretor da Hub Prime. Vi seu interesse em Apartamento 2 dorms com varanda gourmet. Posso te enviar 3 opções selecionadas agora?',
+            done: false
+          },
+          {
+            id: uid('fu'),
+            leadId: l1,
+            title: 'Confirmação de Visita & Localização',
+            dueDate: todayISO(0),
+            priority: 'Alta',
+            script: 'Olá Carlos Eduardo Mendes! Confirmando nossa visita hoje no Condomínio Bosque da Imperatriz.',
+            done: false
+          }
+        ];
+
+        base.sales = [
+          {
+            id: uid('sale'),
+            client: 'Juliana Almeida',
+            property: 'Terreno Residencial Village',
+            value: 240000,
+            commission: 14400,
+            status: 'Pago',
+            date: todayISO(-4)
+          }
+        ];
+
+        base.finance = [
+          {
+            id: uid('fin'),
+            type: 'Receita',
+            desc: 'Comissão Venda — Terreno Village',
+            amount: 14400,
+            date: todayISO(-4)
+          },
+          {
+            id: uid('fin'),
+            type: 'Despesa',
+            desc: 'Campanha Meta Ads (Instagram)',
+            amount: 350,
+            date: todayISO(-2)
+          }
+        ];
+
+        base.agenda = [
+          {
+            id: uid('ag'),
+            client: 'Carlos Eduardo Mendes',
+            place: 'Casa Cond. Bosque da Imperatriz (HP-101)',
+            date: todayISO(0),
+            time: '15:30'
+          }
+        ];
+      }
+
+      return base;
+    }
+
+    function normalizeState(raw) {
+      const fallback = buildInitialState(raw?.profile || {}, false);
+      const merged = {
+        ...fallback,
+        ...(raw || {}),
+        profile: { ...fallback.profile, ...(raw?.profile || {}) },
+        integrations: { ...fallback.integrations, ...(raw?.integrations || {}) },
+        leads: Array.isArray(raw?.leads) ? raw.leads : [],
+        properties: Array.isArray(raw?.properties)
+          ? raw.properties.map(p => ({
+              ...p,
+              photos: Array.isArray(p.photos) ? p.photos : [],
+              coverPhoto: p.coverPhoto || (Array.isArray(p.photos) && p.photos[0]) || ''
+            }))
+          : [],
+        workflowRules: Array.isArray(raw?.workflowRules) && raw.workflowRules.length ? raw.workflowRules : getDefaultWorkflowRules(),
+        followups: Array.isArray(raw?.followups) ? raw.followups : [],
+        sales: Array.isArray(raw?.sales) ? raw.sales : [],
+        finance: Array.isArray(raw?.finance) ? raw.finance : [],
+        agenda: Array.isArray(raw?.agenda) ? raw.agenda : [],
+        docTemplates: Array.isArray(raw?.docTemplates) && raw.docTemplates.length ? raw.docTemplates : getDefaultDocTemplates()
+      };
+      return merged;
+    }
+
+    function saveState(silent = false) {
+      try {
+        const serialized = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, serialized);
+        updateStorageIndicator();
+        if (!silent) {
+          const ind = document.getElementById('saveStatusIndicator');
+          if (ind) {
+            ind.innerHTML = '<span>●</span> Salvo agora no aparelho';
+            setTimeout(() => {
+              ind.innerHTML = '<span>●</span> Dados salvos localmente no aparelho';
+            }, 2000);
+          }
+        }
+        return true;
+      } catch (err) {
+        if (err && (err.name === 'QuotaExceededError' || err.code === 22)) {
+          alert('⚠️ Limite de armazenamento local atingido! Exporte um backup (.JSON) e remova algumas fotos muito pesadas para liberar espaço.');
+        } else {
+          console.error('Erro ao salvar estado:', err);
+        }
+        return false;
+      }
+    }
+
+    function updateStorageIndicator() {
+      const raw = localStorage.getItem(STORAGE_KEY) || '';
+      const bytes = new Blob([raw]).size;
+      const kb = (bytes / 1024).toFixed(1);
+      const maxBytes = 5 * 1024 * 1024;
+      const pct = Math.min(100, Math.round((bytes / maxBytes) * 100));
+      const txt = document.getElementById('storageUsageText');
+      const bar = document.getElementById('storageUsageBar');
+      if (txt) txt.textContent = `${kb} KB / 5.0 MB (${pct}%)`;
+      if (bar) {
+        bar.style.width = `${Math.max(4, pct)}%`;
+        bar.className = `h-full rounded-full ${pct > 80 ? 'bg-red-500' : pct > 55 ? 'bg-amber-500' : 'bg-emerald-500'}`;
+      }
+    }
+
+    // =========================================================================
+    // ATIVAÇÃO POR LICENÇA & BOOTSTRAP
+    // =========================================================================
+    function initApp() {
+      const isActivated = localStorage.getItem(LICENSE_KEY) === 'true';
+      const saved = localStorage.getItem(STORAGE_KEY);
+
+      if (!isActivated || !saved) {
+        document.getElementById('activationScreen').classList.remove('hidden');
+        document.getElementById('appShell').classList.add('hidden');
+        return;
+      }
+
+      try {
+        state = normalizeState(JSON.parse(saved));
+      } catch {
+        state = buildInitialState({}, true);
+      }
+
+      document.getElementById('activationScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+
+      checkWeeklyBackupReminder();
+      populateStageSelects();
+      renderAll();
+      setupPWA();
+    }
+
+    document.getElementById('activationForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const key = document.getElementById('actLicenseKey').value.trim().toUpperCase();
+      if (!VALID_LICENSE_KEYS.includes(key)) {
+        alert('Chave de ativação inválida. Utilize uma das chaves oficiais (ex: HUBPRIME2026).');
+        return;
+      }
+
+      const profile = {
+        name: document.getElementById('actName').value.trim(),
+        creci: document.getElementById('actCreci').value.trim(),
+        whatsapp: document.getElementById('actWhatsapp').value.replace(/\D/g, ''),
+        agency: document.getElementById('actAgency').value.trim() || 'Hub Prime Corretores Associados'
+      };
+      const seedMode = document.querySelector('input[name="actSeedMode"]:checked').value;
+
+      state = buildInitialState(profile, seedMode === 'demo');
+      localStorage.setItem(LICENSE_KEY, 'true');
+      saveState(true);
+
+      document.getElementById('activationScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      populateStageSelects();
+      renderAll();
+      setupPWA();
+      showToast('🚀 Hub Prime ativado com sucesso!');
+    });
+
+    function checkWeeklyBackupReminder() {
+      if (!state?.lastBackupDate) return;
+      const last = new Date(state.lastBackupDate);
+      const diffDays = Math.floor((Date.now() - last.getTime()) / (1000 * 60 * 60 * 24));
+      if (diffDays >= 7) {
+        document.getElementById('backupReminderBanner').classList.remove('hidden');
+      }
+    }
+
+    function dismissBackupBanner() {
+      document.getElementById('backupReminderBanner').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // NAVEGAÇÃO ENTRE ABAS
+    // =========================================================================
+    const TAB_TITLES = {
+      dashboard: 'Dashboard Executivo',
+      crm: 'CRM & Funil de Leads',
+      workflow: 'Workflow de Follow-up',
+      imoveis: 'Carteira de Imóveis',
+      documentos: 'Templates de Documentos',
+      integracoes: 'Integrações & Canais',
+      vendas: 'Vendas & Comissões',
+      financeiro: 'Fluxo de Caixa',
+      agenda: 'Agenda & Visitas',
+      simuladores: 'Simuladores & Split'
+    };
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tab}`);
+      if (target) target.classList.remove('hidden');
+
+      document.getElementById('pageTitle').textContent = TAB_TITLES[tab] || 'Hub Prime';
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
+          active ? 'bg-brand-600 text-white shadow-md shadow-brand-600/30' : 'text-zinc-300 hover:bg-white/5 hover:text-white'
+        }`;
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('text-brand-400', active);
+        btn.classList.toggle('text-zinc-400', !active);
+      });
+
+      if (tab === 'dashboard') renderDashboard();
+      if (tab === 'documentos') renderDocStudio();
+      if (tab === 'integracoes') renderIntegrations();
+      if (tab === 'simuladores') { calcFinancing(); calcSplit(); }
+    }
+
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function toggleMobileMoreMenu() {
+      document.getElementById('mobileMoreDrawer').classList.toggle('hidden');
+    }
+
+    function populateStageSelects() {
+      const options = FUNNEL_STAGES.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
+      document.getElementById('leadStage').innerHTML = options;
+      document.getElementById('ruleStage').innerHTML = options;
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO GLOBAL
+    // =========================================================================
+    function renderAll() {
+      document.getElementById('sidebarBrokerInfo').textContent = `${state.profile.name} • CRECI ${state.profile.creci}`;
+      document.getElementById('profName').value = state.profile.name;
+      document.getElementById('profCreci').value = state.profile.creci;
+      document.getElementById('profWhatsapp').value = state.profile.whatsapp;
+      document.getElementById('profAgency').value = state.profile.agency;
+      document.getElementById('autoTriggerToggle').checked = !!state.autoTriggerWorkflow;
+
+      updateFollowupBadges();
+      renderDashboard();
+      renderCRM();
+      renderWorkflow();
+      renderProperties();
+      renderDocStudio();
+      renderIntegrations();
+      renderSales();
+      renderFinance();
+      renderAgenda();
+      calcFinancing();
+      calcSplit();
+      updateStorageIndicator();
+      switchTab(currentTab);
+    }
+
+    // =========================================================================
+    // 1. DASHBOARD & GRÁFICOS
+    // =========================================================================
+    function renderDashboard() {
+      const totalVGV = state.sales.reduce((acc, s) => acc + parseCurrencyBR(s.value), 0);
+      const goal = Math.max(1, parseCurrencyBR(state.monthlyGoal));
+      const pct = Math.min(100, Math.round((totalVGV / goal) * 100));
+      const falta = Math.max(0, goal - totalVGV);
+
+      document.getElementById('dashVgvAtual').textContent = formatBRL(totalVGV);
+      document.getElementById('dashMetaAlvo').textContent = formatBRL(goal);
+      document.getElementById('dashMetaBar').style.width = `${pct}%`;
+      document.getElementById('dashMetaPercent').textContent = `${pct}% atingido`;
+      document.getElementById('dashMetaFalta').textContent = falta > 0 ? `Faltam ${formatBRL(falta)}` : '🎉 Meta batida!';
+
+      const comPaga = state.sales.filter(s => s.status === 'Pago').reduce((a, b) => a + parseCurrencyBR(b.commission), 0);
+      const comPend = state.sales.filter(s => s.status !== 'Pago').reduce((a, b) => a + parseCurrencyBR(b.commission), 0);
+      document.getElementById('kpiComissaoPaga').textContent = formatBRL(comPaga);
+      document.getElementById('kpiComissaoPendente').textContent = `A receber: ${formatBRL(comPend)}`;
+
+      const ativos = state.leads.filter(l => l.stage !== 'Fechado / Ganho').length;
+      const ganhos = state.leads.filter(l => l.stage === 'Fechado / Ganho').length;
+      const conv = state.leads.length ? Math.round((ganhos / state.leads.length) * 100) : 0;
+      document.getElementById('kpiLeadsAtivos').textContent = ativos;
+      document.getElementById('kpiTaxaConversao').textContent = `Conversão: ${conv}%`;
+
+      const dispProps = state.properties.filter(p => p.status === 'Disponível');
+      const vgvCart = dispProps.reduce((a, b) => a + parseCurrencyBR(b.price), 0);
+      document.getElementById('kpiImoveisAtivos').textContent = dispProps.length;
+      document.getElementById('kpiVgvCarteira').textContent = `Carteira: ${formatBRL(vgvCart)}`;
+
+      const rec = state.finance.filter(f => f.type === 'Receita').reduce((a, b) => a + parseCurrencyBR(b.amount), 0);
+      const desp = state.finance.filter(f => f.type === 'Despesa').reduce((a, b) => a + parseCurrencyBR(b.amount), 0);
+      const saldo = rec - desp;
+      const saldoEl = document.getElementById('kpiSaldoCaixa');
+      saldoEl.textContent = formatBRL(saldo);
+      saldoEl.className = `text-xl sm:text-2xl font-extrabold mt-1 ${saldo >= 0 ? 'text-emerald-600' : 'text-red-600'}`;
+
+      // Lista de próximos follow-ups no Dashboard
+      const pending = state.followups.filter(f => !f.done).sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, 5);
+      const listEl = document.getElementById('dashFollowupList');
+      if (!pending.length) {
+        listEl.innerHTML = `<div class="text-xs text-zinc-400 text-center py-8">Nenhum follow-up pendente no momento.</div>`;
+      } else {
+        listEl.innerHTML = pending.map(f => {
+          const lead = state.leads.find(l => l.id === f.leadId);
+          const overdue = f.dueDate < todayISO(0);
+          return `
+            <div class="p-3 rounded-xl border ${overdue ? 'border-red-200 bg-red-50/60' : 'border-zinc-200 bg-zinc-50'} flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-zinc-900 truncate">${escapeHTML(lead?.name || 'Lead')}</div>
+                <div class="text-[11px] text-zinc-600 truncate">${escapeHTML(f.title)} • ${formatDateBR(f.dueDate)}</div>
+              </div>
+              <button onclick="executeFollowupWhatsApp('${f.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold shrink-0">
+                WhatsApp
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderCharts(rec, desp);
+    }
+
+    function editMonthlyGoal() {
+      const val = prompt('Informe a nova meta mensal de VGV (R$):', state.monthlyGoal);
+      if (val !== null) {
+        const parsed = parseCurrencyBR(val);
+        if (parsed > 0) {
+          state.monthlyGoal = parsed;
+          saveState();
+          renderDashboard();
+          showToast('Meta mensal atualizada!');
+        }
+      }
+    }
+
+    function renderCharts(rec, desp) {
+      const ctxF = document.getElementById('chartFunnel');
+      const ctxFin = document.getElementById('chartFinance');
+      if (!ctxF || !ctxFin) return;
+
+      const stageCounts = FUNNEL_STAGES.map(st => state.leads.filter(l => l.stage === st).length);
+      if (chartFunnelInstance) chartFunnelInstance.destroy();
+      chartFunnelInstance = new Chart(ctxF, {
+        type: 'bar',
+        data: {
+          labels: ['Novo', 'Atend.', 'Visita', 'Proposta', 'Negoc.', 'Fechado'],
+          datasets: [{
+            label: 'Leads',
+            data: stageCounts,
+            backgroundColor: '#881337',
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+      });
+
+      if (chartFinanceInstance) chartFinanceInstance.destroy();
+      chartFinanceInstance = new Chart(ctxFin, {
+        type: 'doughnut',
+        data: {
+          labels: ['Receitas', 'Despesas'],
+          datasets: [{
+            data: [rec || 0.01, desp || 0],
+            backgroundColor: ['#10b981', '#ef4444'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 2. CRM & FUNIL DE LEADS
+    // =========================================================================
+    function setCRMView(mode) {
+      crmViewMode = mode;
+      document.getElementById('btnViewKanban').className = mode === 'kanban' ? 'px-3 py-1.5 rounded-lg bg-white shadow-sm text-zinc-900' : 'px-3 py-1.5 rounded-lg text-zinc-600';
+      document.getElementById('btnViewList').className = mode === 'list' ? 'px-3 py-1.5 rounded-lg bg-white shadow-sm text-zinc-900' : 'px-3 py-1.5 rounded-lg text-zinc-600';
+      renderCRM();
+    }
+
+    function renderCRM() {
+      const q = (document.getElementById('crmSearch')?.value || '').toLowerCase();
+      const orig = document.getElementById('crmFilterOrigin')?.value || '';
+
+      const filtered = state.leads.filter(l => {
+        const matchQ = !q || l.name.toLowerCase().includes(q) || (l.phone || '').includes(q) || (l.interest || '').toLowerCase().includes(q);
+        const matchO = !orig || l.origin === orig;
+        return matchQ && matchO;
+      });
+
+      const kanbanEl = document.getElementById('crmKanbanView');
+      const listEl = document.getElementById('crmListView');
+
+      if (crmViewMode === 'kanban') {
+        kanbanEl.classList.remove('hidden');
+        listEl.classList.add('hidden');
+
+        kanbanEl.innerHTML = FUNNEL_STAGES.map((stage, idx) => {
+          const cards = filtered.filter(l => l.stage === stage);
+          return `
+            <div class="w-76 shrink-0 bg-zinc-200/60 rounded-2xl p-3 border border-zinc-200 kanban-col flex flex-col">
+              <div class="flex items-center justify-between mb-3 px-1">
+                <span class="text-xs font-extrabold text-zinc-800">${escapeHTML(stage)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-white text-[11px] font-bold text-zinc-700">${cards.length}</span>
+              </div>
+              <div class="space-y-2.5 flex-1">
+                ${cards.map(l => {
+                  const nextFu = state.followups.find(f => f.leadId === l.id && !f.done);
+                  return `
+                    <div class="bg-white p-3.5 rounded-xl border border-zinc-200 shadow-sm space-y-2">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="font-bold text-xs text-zinc-900">${escapeHTML(l.name)}</div>
+                        <span class="px-2 py-0.5 rounded-md bg-brand-50 text-brand-700 text-[10px] font-bold">${escapeHTML(l.origin)}</span>
+                      </div>
+                      <div class="text-[11px] text-zinc-600">${escapeHTML(l.interest || 'Sem imóvel definido')}</div>
+                      <div class="text-xs font-extrabold text-emerald-700">${formatBRL(l.budget)}</div>
+                      ${nextFu ? `<div class="text-[10px] px-2 py-1 rounded bg-amber-50 text-amber-900 font-semibold">⚡ ${escapeHTML(nextFu.title)} (${formatDateBR(nextFu.dueDate)})</div>` : ''}
+                      <div class="flex items-center justify-between pt-2 border-t border-zinc-100 gap-1">
+                        <button onclick="openWhatsAppLead('${l.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold">WhatsApp</button>
+                        <div class="flex items-center gap-1">
+                          ${idx > 0 ? `<button onclick="moveLeadStage('${l.id}', -1)" class="px-2 py-1 rounded bg-zinc-100 text-[10px] font-bold" title="Voltar etapa">◀</button>` : ''}
+                          ${idx < FUNNEL_STAGES.length - 1 ? `<button onclick="moveLeadStage('${l.id}', 1)" class="px-2 py-1 rounded bg-zinc-100 text-[10px] font-bold" title="Avançar etapa">▶</button>` : ''}
+                          <button onclick="openLeadModal('${l.id}')" class="px-2 py-1 rounded bg-zinc-100 text-[10px] font-bold">✏️</button>
+                          <button onclick="deleteLead('${l.id}')" class="px-2 py-1 rounded bg-red-50 text-red-600 text-[10px] font-bold">🗑️</button>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        kanbanEl.classList.add('hidden');
+        listEl.classList.remove('hidden');
+        listEl.innerHTML = `
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-zinc-50 border-b border-zinc-200 text-zinc-500 uppercase">
+              <tr>
+                <th class="p-3.5">Cliente</th>
+                <th class="p-3.5">Origem</th>
+                <th class="p-3.5">Etapa</th>
+                <th class="p-3.5">Interesse</th>
+                <th class="p-3.5">Orçamento</th>
+                <th class="p-3.5 text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-100">
+              ${filtered.map(l => `
+                <tr class="hover:bg-zinc-50">
+                  <td class="p-3.5 font-bold text-zinc-900">${escapeHTML(l.name)}<div class="text-[11px] font-normal text-zinc-500">${escapeHTML(l.phone)}</div></td>
+                  <td class="p-3.5">${escapeHTML(l.origin)}</td>
+                  <td class="p-3.5"><span class="px-2 py-1 rounded-lg bg-brand-50 text-brand-700 font-bold">${escapeHTML(l.stage)}</span></td>
+                  <td class="p-3.5">${escapeHTML(l.interest)}</td>
+                  <td class="p-3.5 font-bold text-emerald-700">${formatBRL(l.budget)}</td>
+                  <td class="p-3.5 text-right space-x-1">
+                    <button onclick="openWhatsAppLead('${l.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">WhatsApp</button>
+                    <button onclick="openLeadModal('${l.id}')" class="px-2.5 py-1 rounded-lg bg-zinc-100 font-bold">Editar</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+    }
+
+    function openLeadModal(id = null) {
+      const form = document.getElementById('leadForm');
+      form.reset();
+      document.getElementById('leadId').value = id || '';
+      if (id) {
+        const l = state.leads.find(item => item.id === id);
+        if (!l) return;
+        document.getElementById('leadModalTitle').textContent = 'Editar Lead';
+        document.getElementById('leadName').value = l.name;
+        document.getElementById('leadPhone').value = l.phone;
+        document.getElementById('leadOrigin').value = l.origin;
+        document.getElementById('leadStage').value = l.stage;
+        document.getElementById('leadBudget').value = l.budget;
+        document.getElementById('leadInterest').value = l.interest;
+        document.getElementById('leadNotes').value = l.notes || '';
+      } else {
+        document.getElementById('leadModalTitle').textContent = 'Novo Lead';
+      }
+      openModal('leadModal');
+    }
+
+    document.getElementById('leadForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('leadId').value;
+      const stage = document.getElementById('leadStage').value;
+      const payload = {
+        id: id || uid('lead'),
+        name: document.getElementById('leadName').value.trim(),
+        phone: document.getElementById('leadPhone').value.replace(/\D/g, ''),
+        origin: document.getElementById('leadOrigin').value,
+        stage,
+        budget: parseCurrencyBR(document.getElementById('leadBudget').value),
+        interest: document.getElementById('leadInterest').value.trim(),
+        notes: document.getElementById('leadNotes').value.trim(),
+        createdAt: todayISO(0)
+      };
+
+      if (id) {
+        const idx = state.leads.findIndex(l => l.id === id);
+        if (idx > -1) state.leads[idx] = { ...state.leads[idx], ...payload };
+      } else {
+        state.leads.unshift(payload);
+        triggerWorkflowForLead(payload, stage);
+      }
+
+      saveState();
+      closeModal('leadModal');
+      renderAll();
+      showToast('Lead salvo com sucesso!');
+    });
+
+    function moveLeadStage(id, delta) {
+      const lead = state.leads.find(l => l.id === id);
+      if (!lead) return;
+      const idx = FUNNEL_STAGES.indexOf(lead.stage);
+      const nextIdx = Math.max(0, Math.min(FUNNEL_STAGES.length - 1, idx + delta));
+      const newStage = FUNNEL_STAGES[nextIdx];
+      if (newStage === lead.stage) return;
+      lead.stage = newStage;
+      triggerWorkflowForLead(lead, newStage);
+      saveState();
+      renderAll();
+      showToast(`Lead movido para "${newStage}"`);
+    }
+
+    function deleteLead(id) {
+      if (!confirm('Deseja excluir este lead e seus follow-ups vinculados?')) return;
+      state.leads = state.leads.filter(l => l.id !== id);
+      state.followups = state.followups.filter(f => f.leadId !== id);
+      saveState();
+      renderAll();
+      showToast('Lead removido.');
+    }
+
+    function openWhatsAppLead(id) {
+      const l = state.leads.find(item => item.id === id);
+      if (!l) return;
+      const msg = `Olá ${l.name}! Aqui é o corretor ${state.profile.name} (${state.profile.agency}). Tudo bem?`;
+      const phone = l.phone.startsWith('55') ? l.phone : `55${l.phone}`;
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    // =========================================================================
+    // 3. WORKFLOW DE FOLLOW-UP EDITÁVEL
+    // =========================================================================
+    function triggerWorkflowForLead(lead, stage) {
+      if (!state.autoTriggerWorkflow) return;
+      const rules = state.workflowRules.filter(r => r.stage === stage);
+      rules.forEach(r => {
+        const script = (r.script || '')
+          .replace(/\{nome\}/g, lead.name)
+          .replace(/\{interesse\}/g, lead.interest || 'imóvel')
+          .replace(/\{orcamento\}/g, formatBRL(lead.budget));
+
+        state.followups.push({
+          id: uid('fu'),
+          leadId: lead.id,
+          title: r.title,
+          dueDate: todayISO(Number(r.days) || 0),
+          priority: r.priority || 'Média',
+          script,
+          done: false
+        });
+      });
+    }
+
+    function toggleAutoTrigger(checked) {
+      state.autoTriggerWorkflow = checked;
+      saveState();
+      showToast(checked ? 'Automação de réguas ativada!' : 'Automação pausada.');
+    }
+
+    function setWorkflowSubTab(sub) {
+      workflowSubTab = sub;
+      document.getElementById('subTabTasksBtn').className = sub === 'tasks' ? 'px-4 py-2 rounded-xl bg-obsidian-900 text-white text-xs font-bold' : 'px-4 py-2 rounded-xl bg-zinc-100 text-zinc-700 text-xs font-bold';
+      document.getElementById('subTabRulesBtn').className = sub === 'rules' ? 'px-4 py-2 rounded-xl bg-obsidian-900 text-white text-xs font-bold' : 'px-4 py-2 rounded-xl bg-zinc-100 text-zinc-700 text-xs font-bold';
+      renderWorkflow();
+    }
+
+    function renderWorkflow() {
+      const tasksPane = document.getElementById('workflowTasksPane');
+      const rulesPane = document.getElementById('workflowRulesPane');
+
+      if (workflowSubTab === 'tasks') {
+        tasksPane.classList.remove('hidden');
+        rulesPane.classList.add('hidden');
+        const pending = state.followups.filter(f => !f.done).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+        if (!pending.length) {
+          tasksPane.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-zinc-200 text-center text-sm text-zinc-500">🎉 Todas as tarefas de follow-up estão em dia!</div>`;
+          return;
+        }
+        tasksPane.innerHTML = pending.map(f => {
+          const lead = state.leads.find(l => l.id === f.leadId);
+          const overdue = f.dueDate < todayISO(0);
+          const isToday = f.dueDate === todayISO(0);
+          return `
+            <div class="bg-white p-4 rounded-2xl border ${overdue ? 'border-red-300' : isToday ? 'border-amber-300' : 'border-zinc-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${overdue ? 'bg-red-100 text-red-700' : isToday ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-700'}">
+                    ${overdue ? 'ATRASADO' : isToday ? 'HOJE' : formatDateBR(f.dueDate)}
+                  </span>
+                  <span class="font-extrabold text-sm text-zinc-900">${escapeHTML(lead?.name || 'Lead')}</span>
+                  <span class="text-xs text-zinc-400">• ${escapeHTML(f.title)}</span>
+                </div>
+                <p class="text-xs text-zinc-600 bg-zinc-50 p-2.5 rounded-xl border border-zinc-100">${escapeHTML(f.script)}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="executeFollowupWhatsApp('${f.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                  📲 Executar WhatsApp
+                </button>
+                <button onclick="completeFollowup('${f.id}')" class="px-3 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-bold">
+                  ✓ Concluir
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        tasksPane.classList.add('hidden');
+        rulesPane.classList.remove('hidden');
+        rulesPane.innerHTML = FUNNEL_STAGES.map(stage => {
+          const rules = state.workflowRules.filter(r => r.stage === stage);
+          return `
+            <div class="bg-white p-4 rounded-2xl border border-zinc-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="font-extrabold text-sm text-zinc-900">Etapa: ${escapeHTML(stage)}</h4>
+                <span class="text-xs text-zinc-500">${rules.length} passo(s)</span>
+              </div>
+              ${rules.length ? rules.map(r => `
+                <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-bold text-zinc-900"><span class="px-2 py-0.5 rounded bg-brand-600 text-white mr-1.5">D+${r.days}</span> ${escapeHTML(r.title)}</div>
+                    <div class="text-[11px] text-zinc-600 mt-1">${escapeHTML(r.script)}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="openRuleModal('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-zinc-200 text-xs font-bold">Editar</button>
+                    <button onclick="deleteRule('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold">Excluir</button>
+                  </div>
+                </div>
+              `).join('') : `<div class="text-xs text-zinc-400">Nenhuma regra configurada para esta etapa.</div>`}
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function executeFollowupWhatsApp(fuId) {
+      const f = state.followups.find(item => item.id === fuId);
+      if (!f) return;
+      const lead = state.leads.find(l => l.id === f.leadId);
+      if (lead && lead.phone) {
+        const phone = lead.phone.startsWith('55') ? lead.phone : `55${lead.phone}`;
+        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(f.script)}`, '_blank');
+      }
+      completeFollowup(fuId);
+    }
+
+    function completeFollowup(fuId) {
+      const f = state.followups.find(item => item.id === fuId);
+      if (f) f.done = true;
+      saveState();
+      renderAll();
+      showToast('Follow-up concluído!');
+    }
+
+    function openRuleModal(id = null) {
+      document.getElementById('ruleForm').reset();
+      document.getElementById('ruleId').value = id || '';
+      if (id) {
+        const r = state.workflowRules.find(item => item.id === id);
+        if (!r) return;
+        document.getElementById('ruleStage').value = r.stage;
+        document.getElementById('ruleDays').value = r.days;
+        document.getElementById('ruleTitle').value = r.title;
+        document.getElementById('rulePriority').value = r.priority;
+        document.getElementById('ruleScript').value = r.script;
+      }
+      openModal('ruleModal');
+    }
+
+    document.getElementById('ruleForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('ruleId').value;
+      const payload = {
+        id: id || uid('rule'),
+        stage: document.getElementById('ruleStage').value,
+        days: Number(document.getElementById('ruleDays').value) || 0,
+        title: document.getElementById('ruleTitle').value.trim(),
+        priority: document.getElementById('rulePriority').value,
+        script: document.getElementById('ruleScript').value.trim()
+      };
+      if (id) {
+        const idx = state.workflowRules.findIndex(r => r.id === id);
+        if (idx > -1) state.workflowRules[idx] = payload;
+      } else {
+        state.workflowRules.push(payload);
+      }
+      saveState();
+      closeModal('ruleModal');
+      renderWorkflow();
+      showToast('Régua salva!');
+    });
+
+    function deleteRule(id) {
+      state.workflowRules = state.workflowRules.filter(r => r.id !== id);
+      saveState();
+      renderWorkflow();
+    }
+
+    function updateFollowupBadges() {
+      const due = state.followups.filter(f => !f.done && f.dueDate <= todayISO(0));
+      document.getElementById('navFollowupBadge').textContent = due.length;
+      document.getElementById('headerRadarCount').textContent = due.length;
+      const dot = document.getElementById('mobileFollowupDot');
+      if (dot) dot.classList.toggle('hidden', due.length === 0);
+
+      const drawer = document.getElementById('drawerFollowupContent');
+      if (drawer) {
+        drawer.innerHTML = due.length ? due.map(f => {
+          const lead = state.leads.find(l => l.id === f.leadId);
+          return `
+            <div class="p-3.5 rounded-2xl border border-zinc-200 bg-zinc-50 space-y-2">
+              <div class="text-xs font-extrabold text-zinc-900">${escapeHTML(lead?.name || 'Lead')} — ${escapeHTML(f.title)}</div>
+              <div class="text-[11px] text-zinc-600">${escapeHTML(f.script)}</div>
+              <button onclick="executeFollowupWhatsApp('${f.id}')" class="w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">
+                Disparar no WhatsApp
+              </button>
+            </div>
+          `;
+        }).join('') : `<div class="text-xs text-zinc-400 text-center py-10">Nenhum alerta vencido ou para hoje.</div>`;
+      }
+    }
+
+    function toggleFollowupDrawer() {
+      document.getElementById('followupDrawer').classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // 4. CARTEIRA DE IMÓVEIS + UPLOAD / COMPRESSÃO / GALERIA / LIGHTBOX
+    // =========================================================================
+    function renderProperties() {
+      const q = (document.getElementById('propSearch')?.value || '').toLowerCase();
+      const st = document.getElementById('propFilterStatus')?.value || '';
+
+      const filtered = state.properties.filter(p => {
+        const matchQ = !q || p.title.toLowerCase().includes(q) || (p.code || '').toLowerCase().includes(q) || (p.neighborhood || '').toLowerCase().includes(q);
+        const matchS = !st || p.status === st;
+        return matchQ && matchS;
+      });
+
+      const grid = document.getElementById('propertiesGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white p-10 rounded-2xl border border-zinc-200 text-center text-sm text-zinc-500">Nenhum imóvel encontrado.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const estCom = (parseCurrencyBR(p.price) * (Number(p.commissionPercent) || 6)) / 100;
+        const cover = p.coverPhoto || (p.photos && p.photos[0]) || '';
+        const photoCount = Array.isArray(p.photos) ? p.photos.length : 0;
+
+        return `
+          <div class="bg-white rounded-2xl border border-zinc-200/90 shadow-sm overflow-hidden flex flex-col">
+            <div onclick="openPropertyLightbox('${p.id}')" class="relative h-48 bg-zinc-900 cursor-pointer group overflow-hidden">
+              ${cover
+                ? `<img src="${escapeHTML(cover)}" alt="${escapeHTML(p.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />`
+                : `<div class="w-full h-full flex flex-col items-center justify-center text-zinc-400 text-xs">
+                     <span class="text-3xl mb-1">🏠</span>
+                     <span>Sem foto cadastrada</span>
+                   </div>`
+              }
+              <div class="absolute top-3 left-3 flex gap-1.5">
+                <span class="px-2.5 py-1 rounded-lg bg-black/70 text-white text-[10px] font-extrabold backdrop-blur">${escapeHTML(p.code || 'IMV')}</span>
+                <span class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${p.status === 'Disponível' ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'}">${escapeHTML(p.status)}</span>
+              </div>
+              ${photoCount > 0 ? `<span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/75 text-white text-[10px] font-bold">📷 ${photoCount} foto(s)</span>` : ''}
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div>
+                <div class="text-[11px] font-bold text-brand-600 uppercase">${escapeHTML(p.type)} • ${escapeHTML(p.neighborhood)}</div>
+                <h4 class="font-extrabold text-sm text-zinc-900 mt-0.5 line-clamp-2">${escapeHTML(p.title)}</h4>
+                <p class="text-xs text-zinc-500 mt-1 line-clamp-2">${escapeHTML(p.desc || '')}</p>
+              </div>
+
+              <div class="pt-2 border-t border-zinc-100 space-y-2">
+                <div class="flex items-baseline justify-between">
+                  <span class="text-base font-extrabold text-zinc-900">${formatBRL(p.price)}</span>
+                  <span class="text-[11px] font-bold text-emerald-700">Comissão: ${formatBRL(estCom)}</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-zinc-500">
+                  <span>🛏️ ${p.beds || 0} dorms • 📐 ${p.area || 0} m²</span>
+                  <div class="flex gap-1.5">
+                    <button onclick="openPropertyModal('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-bold">Editar</button>
+                    <button onclick="deleteProperty('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-bold">Excluir</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPropertyModal(id = null) {
+      document.getElementById('propertyForm').reset();
+      document.getElementById('propId').value = id || '';
+      tempPropertyPhotos = [];
+
+      if (id) {
+        const p = state.properties.find(item => item.id === id);
+        if (!p) return;
+        document.getElementById('propertyModalTitle').textContent = 'Editar Imóvel';
+        document.getElementById('propCode').value = p.code || '';
+        document.getElementById('propTitle').value = p.title;
+        document.getElementById('propType').value = p.type;
+        document.getElementById('propStatus').value = p.status;
+        document.getElementById('propNeighborhood').value = p.neighborhood;
+        document.getElementById('propCity').value = p.city || 'Pindamonhangaba';
+        document.getElementById('propPrice').value = p.price;
+        document.getElementById('propCommission').value = p.commissionPercent || 6;
+        document.getElementById('propBeds').value = p.beds || 0;
+        document.getElementById('propArea').value = p.area || 0;
+        document.getElementById('propDesc').value = p.desc || '';
+        tempPropertyPhotos = [...(p.photos || [])];
+        if (p.coverPhoto && !tempPropertyPhotos.includes(p.coverPhoto)) {
+          tempPropertyPhotos.unshift(p.coverPhoto);
+        }
+      } else {
+        document.getElementById('propertyModalTitle').textContent = 'Cadastrar Imóvel';
+        document.getElementById('propCode').value = `HP-${101 + state.properties.length}`;
+      }
+
+      renderPropertyPhotoPreviews();
+      openModal('propertyModal');
+    }
+
+    function compressImageToDataURL(file, maxWidth = 900, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePropertyPhotoUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      showToast('Processando e otimizando fotos...');
+      for (const file of files) {
+        try {
+          const compressed = await compressImageToDataURL(file);
+          tempPropertyPhotos.push(compressed);
+        } catch (err) {
+          console.error('Erro ao comprimir imagem:', err);
+        }
+      }
+      event.target.value = '';
+      renderPropertyPhotoPreviews();
+      showToast(`${files.length} foto(s) adicionada(s)!`);
+    }
+
+    function addPropertyPhotoUrl() {
+      const input = document.getElementById('propPhotoUrlInput');
+      const url = input.value.trim();
+      if (!url) return;
+      tempPropertyPhotos.push(url);
+      input.value = '';
+      renderPropertyPhotoPreviews();
+    }
+
+    function setTempCoverPhoto(index) {
+      if (index <= 0 || index >= tempPropertyPhotos.length) return;
+      const [chosen] = tempPropertyPhotos.splice(index, 1);
+      tempPropertyPhotos.unshift(chosen);
+      renderPropertyPhotoPreviews();
+    }
+
+    function removeTempPhoto(index) {
+      tempPropertyPhotos.splice(index, 1);
+      renderPropertyPhotoPreviews();
+    }
+
+    function renderPropertyPhotoPreviews() {
+      const grid = document.getElementById('propPhotoPreviewGrid');
+      if (!tempPropertyPhotos.length) {
+        grid.innerHTML = `<div class="col-span-full text-[11px] text-zinc-400">Nenhuma foto selecionada ainda.</div>`;
+        return;
+      }
+      grid.innerHTML = tempPropertyPhotos.map((src, i) => `
+        <div class="relative rounded-xl overflow-hidden border ${i === 0 ? 'border-brand-600 ring-2 ring-brand-500/30' : 'border-zinc-200'} h-20 bg-zinc-200">
+          <img src="${escapeHTML(src)}" class="w-full h-full object-cover" />
+          ${i === 0
+            ? `<span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-brand-600 text-white text-[9px] font-bold">CAPA</span>`
+            : `<button type="button" onclick="setTempCoverPhoto(${i})" class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-white text-[9px] font-bold">Capa</button>`
+          }
+          <button type="button" onclick="removeTempPhoto(${i})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold">✕</button>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('propertyForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('propId').value;
+      const payload = {
+        id: id || uid('prop'),
+        code: document.getElementById('propCode').value.trim(),
+        title: document.getElementById('propTitle').value.trim(),
+        type: document.getElementById('propType').value,
+        status: document.getElementById('propStatus').value,
+        neighborhood: document.getElementById('propNeighborhood').value.trim(),
+        city: document.getElementById('propCity').value.trim() || 'Pindamonhangaba',
+        price: parseCurrencyBR(document.getElementById('propPrice').value),
+        commissionPercent: Number(document.getElementById('propCommission').value) || 6,
+        beds: Number(document.getElementById('propBeds').value) || 0,
+        area: Number(document.getElementById('propArea').value) || 0,
+        desc: document.getElementById('propDesc').value.trim(),
+        coverPhoto: tempPropertyPhotos[0] || '',
+        photos: [...tempPropertyPhotos]
+      };
+
+      if (id) {
+        const idx = state.properties.findIndex(p => p.id === id);
+        if (idx > -1) state.properties[idx] = payload;
+      } else {
+        state.properties.unshift(payload);
+      }
+
+      if (saveState()) {
+        closeModal('propertyModal');
+        renderAll();
+        showToast('Imóvel salvo com sucesso!');
+      }
+    });
+
+    function deleteProperty(id) {
+      if (!confirm('Remover este imóvel da carteira?')) return;
+      state.properties = state.properties.filter(p => p.id !== id);
+      saveState();
+      renderAll();
+      showToast('Imóvel excluído.');
+    }
+
+    function openPropertyLightbox(propId) {
+      const p = state.properties.find(item => item.id === propId);
+      if (!p || !p.photos || !p.photos.length) {
+        showToast('Este imóvel ainda não possui fotos na galeria.');
+        return;
+      }
+      document.getElementById('lightboxCaption').textContent = `${p.code} — ${p.title}`;
+      document.getElementById('lightboxImage').src = p.photos[0];
+      document.getElementById('lightboxThumbs').innerHTML = p.photos.map((src, i) => `
+        <img src="${escapeHTML(src)}" onclick="document.getElementById('lightboxImage').src='${escapeHTML(src)}'" class="w-16 h-12 object-cover rounded-lg cursor-pointer border-2 border-white/40 hover:border-white" />
+      `).join('');
+      openModal('lightboxModal');
+    }
+
+    // =========================================================================
+    // 5. ESTÚDIO DE TEMPLATES DE DOCUMENTOS A4 & IMPRESSÃO LIMPA
+    // =========================================================================
+    function renderDocStudio() {
+      if (!selectedDocTemplateId && state.docTemplates.length) {
+        selectedDocTemplateId = state.docTemplates[0].id;
+      }
+
+      const listEl = document.getElementById('docTemplatesList');
+      listEl.innerHTML = state.docTemplates.map(t => `
+        <button onclick="selectDocTemplate('${t.id}')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold transition ${
+          t.id === selectedDocTemplateId ? 'bg-brand-600 text-white' : 'bg-zinc-50 hover:bg-zinc-100 text-zinc-800'
+        }">
+          ${escapeHTML(t.title)}
+        </button>
+      `).join('');
+
+      document.getElementById('docLeadSelect').innerHTML =
+        `<option value="">-- Selecione um Lead --</option>` +
+        state.leads.map(l => `<option value="${l.id}">${escapeHTML(l.name)} (${escapeHTML(l.phone)})</option>`).join('');
+
+      document.getElementById('docPropertySelect').innerHTML =
+        `<option value="">-- Selecione um Imóvel --</option>` +
+        state.properties.map(p => `<option value="${p.id}">${escapeHTML(p.code)} - ${escapeHTML(p.title)}</option>`).join('');
+
+      const activeTpl = state.docTemplates.find(t => t.id === selectedDocTemplateId);
+      if (activeTpl) {
+        document.getElementById('docTitleInput').value = activeTpl.title;
+        document.getElementById('docBodyInput').value = activeTpl.body;
+      }
+
+      renderDocPreview();
+    }
+
+    function selectDocTemplate(id) {
+      selectedDocTemplateId = id;
+      renderDocStudio();
+    }
+
+    function insertDocTag(tag) {
+      const ta = document.getElementById('docBodyInput');
+      const start = ta.selectionStart || ta.value.length;
+      ta.value = ta.value.slice(0, start) + tag + ta.value.slice(start);
+      renderDocPreview();
+    }
+
+    function getCompiledDocData() {
+      const title = document.getElementById('docTitleInput').value || 'Documento Imobiliário';
+      let body = document.getElementById('docBodyInput').value || '';
+      const lead = state.leads.find(l => l.id === document.getElementById('docLeadSelect').value);
+      const prop = state.properties.find(p => p.id === document.getElementById('docPropertySelect').value);
+      const customVal = document.getElementById('docCustomValue').value.trim();
+      const city = document.getElementById('docCustomCity').value.trim() || 'Pindamonhangaba - SP';
+      const dataExtenso = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+
+      const replacements = {
+        '{{cliente_nome}}': lead?.name || '________________________________________',
+        '{{cliente_telefone}}': lead?.phone || '(__) _____-____',
+        '{{imovel_titulo}}': prop?.title || '________________________________________',
+        '{{imovel_bairro}}': prop?.neighborhood || '________________',
+        '{{imovel_valor}}': prop ? formatBRL(prop.price) : 'R$ ____________',
+        '{{valor_proposta}}': customVal || (prop ? formatBRL(prop.price) : 'R$ ____________'),
+        '{{corretor_nome}}': state.profile.name,
+        '{{corretor_creci}}': state.profile.creci,
+        '{{imobiliaria}}': state.profile.agency,
+        '{{cidade_foro}}': city,
+        '{{data_extenso}}': dataExtenso
+      };
+
+      Object.entries(replacements).forEach(([key, val]) => {
+        body = body.split(key).join(val);
+      });
+
+      return { title, body };
+    }
+
+    function renderDocPreview() {
+      const { title, body } = getCompiledDocData();
+      const sheet = document.getElementById('docA4Sheet');
+      sheet.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between pb-5 border-b-2 border-brand-700 mb-6">
+            <div>
+              <div class="text-lg font-extrabold text-brand-800 tracking-tight">${escapeHTML(state.profile.agency)}</div>
+              <div class="text-xs text-zinc-500">Consultoria & Intermediação Imobiliária</div>
+            </div>
+            <div class="text-right text-xs">
+              <div class="font-bold text-zinc-900">${escapeHTML(state.profile.name)}</div>
+              <div class="text-zinc-600">CRECI: ${escapeHTML(state.profile.creci)}</div>
+              <div class="text-zinc-500">${escapeHTML(state.profile.whatsapp)}</div>
+            </div>
+          </div>
+
+          <h2 class="text-center font-extrabold text-base uppercase tracking-wide text-zinc-900 mb-6">${escapeHTML(title)}</h2>
+
+          <div class="text-sm text-zinc-800 leading-relaxed whitespace-pre-line">${escapeHTML(body)}</div>
+        </div>
+
+        <div class="pt-12 mt-12 grid grid-cols-2 gap-8 text-center text-xs">
+          <div>
+            <div class="border-t border-zinc-800 pt-2 font-bold">Assinatura do(a) Cliente / Parte</div>
+          </div>
+          <div>
+            <div class="border-t border-zinc-800 pt-2 font-bold">${escapeHTML(state.profile.name)} • CRECI ${escapeHTML(state.profile.creci)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveDocTemplateChanges() {
+      const idx = state.docTemplates.findIndex(t => t.id === selectedDocTemplateId);
+      if (idx === -1) return;
+      state.docTemplates[idx].title = document.getElementById('docTitleInput').value.trim();
+      state.docTemplates[idx].body = document.getElementById('docBodyInput').value;
+      saveState();
+      renderDocStudio();
+      showToast('Modelo de documento atualizado!');
+    }
+
+    function createNewDocTemplate() {
+      const title = prompt('Nome do novo modelo de documento:');
+      if (!title) return;
+      const newTpl = {
+        id: uid('doc'),
+        title: title.trim(),
+        body: `INSTRUMENTO PARTICULAR — ${title.toUpperCase()}\n\nPartes: {{cliente_nome}} ({{cliente_telefone}}) e {{corretor_nome}} (CRECI {{corretor_creci}}).\nImóvel: {{imovel_titulo}} — {{imovel_bairro}} — Valor: {{imovel_valor}}.\n\n{{cidade_foro}}, {{data_extenso}}.`
+      };
+      state.docTemplates.push(newTpl);
+      selectedDocTemplateId = newTpl.id;
+      saveState();
+      renderDocStudio();
+    }
+
+    function duplicateDocTemplate() {
+      const orig = state.docTemplates.find(t => t.id === selectedDocTemplateId);
+      if (!orig) return;
+      const copy = {
+        id: uid('doc'),
+        title: `${orig.title} (Cópia)`,
+        body: orig.body
+      };
+      state.docTemplates.push(copy);
+      selectedDocTemplateId = copy.id;
+      saveState();
+      renderDocStudio();
+      showToast('Modelo duplicado!');
+    }
+
+    function sendDocWhatsApp() {
+      const { title, body } = getCompiledDocData();
+      const lead = state.leads.find(l => l.id === document.getElementById('docLeadSelect').value);
+      const text = `*${title}*\n\n${body}`;
+      const phone = lead?.phone ? (lead.phone.startsWith('55') ? lead.phone : `55${lead.phone}`) : '';
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    function printDocumentClean() {
+      const sheetHTML = document.getElementById('docA4Sheet').innerHTML;
+      const win = window.open('', '_blank', 'width=850,height=1000');
+      if (!win) {
+        window.print();
+        return;
+      }
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="pt-BR">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Documento Hub Prime</title>
+          <script src="https://cdn.tailwindcss.com"><\/script>
+          <style>
+            @page { size: A4; margin: 18mm; }
+            body { font-family: sans-serif; color: #18181b; }
+          </style>
+        </head>
+        <body class="p-6">
+          <div class="max-w-[780px] mx-auto flex flex-col justify-between min-h-[95vh]">
+            ${sheetHTML}
+          </div>
+          <script>
+            setTimeout(() => { window.print(); }, 600);
+          <\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
+    // =========================================================================
+    // 6. INTEGRAÇÕES, XML & GERADOR DE ANÚNCIOS
+    // =========================================================================
+    function renderIntegrations() {
+      document.getElementById('intWaGreeting').value = state.integrations.waGreeting || '';
+      document.getElementById('intIgHandle').value = state.integrations.igHandle || '';
+
+      const sel = document.getElementById('copyPropertySelect');
+      sel.innerHTML = state.properties.map(p => `<option value="${p.id}">${escapeHTML(p.code)} — ${escapeHTML(p.title)}</option>`).join('');
+      generatePropertyCopy();
+    }
+
+    function saveIntegrations() {
+      state.integrations.waGreeting = document.getElementById('intWaGreeting').value.trim();
+      state.integrations.igHandle = document.getElementById('intIgHandle').value.trim();
+      saveState();
+      showToast('Configurações de canais salvas!');
+    }
+
+    function simulateInstagramLead() {
+      const newLead = {
+        id: uid('lead'),
+        name: 'Lead Instagram Direct #' + Math.floor(100 + Math.random() * 900),
+        phone: '12991112233',
+        origin: 'Instagram',
+        stage: 'Novo Lead',
+        budget: 480000,
+        interest: 'Solicitou tabela via Direct',
+        notes: 'Capturado via integração Instagram.',
+        createdAt: todayISO(0)
+      };
+      state.leads.unshift(newLead);
+      triggerWorkflowForLead(newLead, 'Novo Lead');
+      saveState();
+      renderAll();
+      showToast('📸 Novo lead do Instagram adicionado ao CRM!');
+    }
+
+    function generatePropertyCopy() {
+      const id = document.getElementById('copyPropertySelect').value;
+      const p = state.properties.find(item => item.id === id);
+      const out = document.getElementById('generatedAdText');
+      if (!p) {
+        out.value = 'Cadastre um imóvel na carteira para gerar anúncios automaticamente.';
+        return;
+      }
+      out.value = `🏡 OPORTUNIDADE EXCLUSIVA — ${p.title.toUpperCase()}\n📍 Bairro: ${p.neighborhood} • ${p.city}\n\n✨ Destaques do imóvel:\n${p.desc || 'Excelente localização e acabamento moderno.'}\n\n📐 Área: ${p.area} m² | 🛏️ ${p.beds} dormitório(s)\n💰 Investimento: ${formatBRL(p.price)}\n\n📲 Agende sua visita agora mesmo com:\n${state.profile.name} • CRECI ${state.profile.creci}\n${state.profile.agency}`;
+    }
+
+    function copyGeneratedAd() {
+      const txt = document.getElementById('generatedAdText').value;
+      navigator.clipboard?.writeText(txt);
+      showToast('📋 Texto do anúncio copiado!');
+    }
+
+    function downloadXMLFeed() {
+      const items = state.properties.filter(p => p.status === 'Disponível').map(p => {
+        const fotosXml = (p.photos || []).map((url, idx) =>
+          `<Foto><URLArquivo><![CDATA[${url}]]></URLArquivo><Principal>${idx === 0 ? 1 : 0}</Principal></Foto>`
+        ).join('');
+        return `
+  <Imovel>
+    <CodigoImovel>${escapeHTML(p.code)}</CodigoImovel>
+    <TituloImovel><![CDATA[${p.title}]]></TituloImovel>
+    <TipoImovel>${escapeHTML(p.type)}</TipoImovel>
+    <Cidade>${escapeHTML(p.city)}</Cidade>
+    <Bairro>${escapeHTML(p.neighborhood)}</Bairro>
+    <PrecoVenda>${parseCurrencyBR(p.price)}</PrecoVenda>
+    <QtdDormitorios>${p.beds || 0}</QtdDormitorios>
+    <AreaUtil>${p.area || 0}</AreaUtil>
+    <Observacao><![CDATA[${p.desc || ''}]]></Observacao>
+    <Fotos>${fotosXml}</Fotos>
+  </Imovel>`;
+      }).join('');
+
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<Carga xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\n  <Imoveis>${items}\n  </Imoveis>\n</Carga>`;
+      const blob = new Blob([xml], { type: 'application/xml' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `hubprime-feed-${todayISO(0)}.xml`;
+      a.click();
+      showToast('Feed XML gerado com sucesso!');
+    }
+
+    // =========================================================================
+    // 7. VENDAS, 8. FINANCEIRO, 9. AGENDA & 10. SIMULADORES
+    // =========================================================================
+    function renderSales() {
+      const el = document.getElementById('salesTableContainer');
+      if (!state.sales.length) {
+        el.innerHTML = `<div class="p-8 text-center text-xs text-zinc-400">Nenhuma venda registrada ainda.</div>`;
+        return;
+      }
+      el.innerHTML = `
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-zinc-50 border-b border-zinc-200 text-zinc-500 uppercase">
+            <tr>
+              <th class="p-3.5">Cliente</th>
+              <th class="p-3.5">Imóvel</th>
+              <th class="p-3.5">Valor Venda</th>
+              <th class="p-3.5">Comissão</th>
+              <th class="p-3.5">Status</th>
+              <th class="p-3.5 text-right">Ação</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-100">
+            ${state.sales.map(s => `
+              <tr>
+                <td class="p-3.5 font-bold">${escapeHTML(s.client)}</td>
+                <td class="p-3.5">${escapeHTML(s.property)}</td>
+                <td class="p-3.5 font-bold">${formatBRL(s.value)}</td>
+                <td class="p-3.5 font-extrabold text-emerald-700">${formatBRL(s.commission)}</td>
+                <td class="p-3.5">
+                  <span class="px-2 py-1 rounded-lg font-bold ${s.status === 'Pago' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                    ${escapeHTML(s.status)}
+                  </span>
+                </td>
+                <td class="p-3.5 text-right">
+                  ${s.status !== 'Pago' ? `<button onclick="markSalePaid('${s.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">Dar Baixa</button>` : '✓'}
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function openSaleModal() {
+      document.getElementById('saleForm').reset();
+      openModal('saleModal');
+    }
+
+    document.getElementById('saleForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const sale = {
+        id: uid('sale'),
+        client: document.getElementById('saleClient').value.trim(),
+        property: document.getElementById('saleProperty').value.trim(),
+        value: parseCurrencyBR(document.getElementById('saleValue').value),
+        commission: parseCurrencyBR(document.getElementById('saleCommission').value),
+        status: document.getElementById('saleStatus').value,
+        date: todayISO(0)
+      };
+      state.sales.unshift(sale);
+      if (sale.status === 'Pago') {
+        state.finance.unshift({
+          id: uid('fin'),
+          type: 'Receita',
+          desc: `Comissão Venda — ${sale.property}`,
+          amount: sale.commission,
+          date: todayISO(0)
+        });
+      }
+      saveState();
+      closeModal('saleModal');
+      renderAll();
+      showToast('Venda registrada!');
+    });
+
+    function markSalePaid(id) {
+      const s = state.sales.find(item => item.id === id);
+      if (!s || s.status === 'Pago') return;
+      s.status = 'Pago';
+      state.finance.unshift({
+        id: uid('fin'),
+        type: 'Receita',
+        desc: `Comissão Venda — ${s.property}`,
+        amount: parseCurrencyBR(s.commission),
+        date: todayISO(0)
+      });
+      saveState();
+      renderAll();
+      showToast('Comissão baixada e lançada no caixa!');
+    }
+
+    function renderFinance() {
+      const el = document.getElementById('financeTableContainer');
+      if (!state.finance.length) {
+        el.innerHTML = `<div class="p-8 text-center text-xs text-zinc-400">Nenhum lançamento financeiro.</div>`;
+        return;
+      }
+      el.innerHTML = `
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-zinc-50 border-b border-zinc-200 text-zinc-500 uppercase">
+            <tr>
+              <th class="p-3.5">Data</th>
+              <th class="p-3.5">Descrição</th>
+              <th class="p-3.5">Tipo</th>
+              <th class="p-3.5 text-right">Valor</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-100">
+            ${state.finance.map(f => `
+              <tr>
+                <td class="p-3.5">${formatDateBR(f.date)}</td>
+                <td class="p-3.5 font-bold">${escapeHTML(f.desc)}</td>
+                <td class="p-3.5"><span class="px-2 py-0.5 rounded font-bold ${f.type === 'Receita' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">${escapeHTML(f.type)}</span></td>
+                <td class="p-3.5 text-right font-extrabold ${f.type === 'Receita' ? 'text-emerald-700' : 'text-red-600'}">${f.type === 'Receita' ? '+' : '-'} ${formatBRL(f.amount)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function openFinanceModal() {
+      document.getElementById('financeForm').reset();
+      document.getElementById('finDate').value = todayISO(0);
+      openModal('financeModal');
+    }
+
+    document.getElementById('financeForm').addEventListener('submit', e => {
+      e.preventDefault();
+      state.finance.unshift({
+        id: uid('fin'),
+        type: document.getElementById('finType').value,
+        desc: document.getElementById('finDesc').value.trim(),
+        amount: parseCurrencyBR(document.getElementById('finAmount').value),
+        date: document.getElementById('finDate').value || todayISO(0)
+      });
+      saveState();
+      closeModal('financeModal');
+      renderAll();
+      showToast('Lançamento salvo!');
+    });
+
+    function renderAgenda() {
+      const el = document.getElementById('agendaListContainer');
+      if (!state.agenda.length) {
+        el.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-zinc-200 text-center text-xs text-zinc-400">Nenhuma visita agendada.</div>`;
+        return;
+      }
+      el.innerHTML = state.agenda.map(a => `
+        <div class="bg-white p-4 rounded-2xl border border-zinc-200 shadow-sm space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 text-xs font-extrabold">📅 ${formatDateBR(a.date)} às ${escapeHTML(a.time)}</span>
+            <button onclick="deleteAgenda('${a.id}')" class="text-xs text-red-500 font-bold">✕</button>
+          </div>
+          <div class="font-bold text-sm text-zinc-900">${escapeHTML(a.client)}</div>
+          <div class="text-xs text-zinc-600">📍 ${escapeHTML(a.place)}</div>
+        </div>
+      `).join('');
+    }
+
+    function openAgendaModal() {
+      document.getElementById('agendaForm').reset();
+      document.getElementById('agDate').value = todayISO(0);
+      openModal('agendaModal');
+    }
+
+    document.getElementById('agendaForm').addEventListener('submit', e => {
+      e.preventDefault();
+      state.agenda.unshift({
+        id: uid('ag'),
+        client: document.getElementById('agClient').value.trim(),
+        place: document.getElementById('agPlace').value.trim(),
+        date: document.getElementById('agDate').value,
+        time: document.getElementById('agTime').value
+      });
+      saveState();
+      closeModal('agendaModal');
+      renderAgenda();
+      showToast('Visita agendada!');
+    });
+
+    function deleteAgenda(id) {
+      state.agenda = state.agenda.filter(a => a.id !== id);
+      saveState();
+      renderAgenda();
+    }
+
+    function calcFinancing() {
+      const valor = parseCurrencyBR(document.getElementById('simValor').value);
+      const entrada = parseCurrencyBR(document.getElementById('simEntrada').value);
+      const taxaAnual = Math.max(0.1, Number(document.getElementById('simTaxa').value) || 10.5);
+      const meses = Math.max(1, Number(document.getElementById('simPrazo').value) || 360);
+
+      const financiado = Math.max(0, valor - entrada);
+      const i = Math.pow(1 + taxaAnual / 100, 1 / 12) - 1;
+      const amortSac = financiado / meses;
+      const primeiraSac = amortSac + financiado * i;
+      const ultimaSac = amortSac + amortSac * i;
+      const parcelaPrice = financiado * ((i * Math.pow(1 + i, meses)) / (Math.pow(1 + i, meses) - 1));
+
+      document.getElementById('simResultBox').innerHTML = `
+        <div class="flex justify-between"><span>Valor Financiado:</span><strong>${formatBRL(financiado)}</strong></div>
+        <div class="flex justify-between text-brand-700"><span>1ª Parcela SAC:</span><strong>${formatBRL(primeiraSac)}</strong></div>
+        <div class="flex justify-between text-zinc-500"><span>Última Parcela SAC:</span><strong>${formatBRL(ultimaSac)}</strong></div>
+        <div class="flex justify-between pt-2 border-t border-zinc-200 text-emerald-700"><span>Parcela Fixa PRICE:</span><strong>${formatBRL(parcelaPrice)}</strong></div>
+      `;
+    }
+
+    function calcSplit() {
+      const valor = parseCurrencyBR(document.getElementById('splitValor').value);
+      const perc = Number(document.getElementById('splitPerc').value) || 0;
+      const share = Number(document.getElementById('splitShare').value) || 0;
+      const totalCom = (valor * perc) / 100;
+      const suaParte = (totalCom * share) / 100;
+      const parceiro = totalCom - suaParte;
+
+      document.getElementById('splitResultBox').innerHTML = `
+        <div class="flex justify-between"><span>Comissão Total (${perc}%):</span><strong>${formatBRL(totalCom)}</strong></div>
+        <div class="flex justify-between text-brand-800 text-base"><span>Sua Parte (${share}%):</span><strong>${formatBRL(suaParte)}</strong></div>
+        <div class="flex justify-between text-zinc-600"><span>Parceiro / Imobiliária:</span><strong>${formatBRL(parceiro)}</strong></div>
+      `;
+    }
+
+    // =========================================================================
+    // BACKUP JSON, PERFIL & MODAIS
+    // =========================================================================
+    function openBackupModal() {
+      updateStorageIndicator();
+      openModal('backupModal');
+    }
+
+    function exportBackupJSON() {
+      state.lastBackupDate = todayISO(0);
+      saveState(true);
+      dismissBackupBanner();
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup-hubprime-${todayISO(0)}.json`;
+      a.click();
+      showToast('🛡️ Backup baixado com sucesso!');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          state = normalizeState(parsed);
+          saveState(true);
+          renderAll();
+          closeModal('backupModal');
+          showToast('✅ Backup restaurado com sucesso!');
+        } catch {
+          alert('Arquivo de backup inválido ou corrompido.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    document.getElementById('profileUpdateForm').addEventListener('submit', e => {
+      e.preventDefault();
+      state.profile.name = document.getElementById('profName').value.trim();
+      state.profile.creci = document.getElementById('profCreci').value.trim();
+      state.profile.whatsapp = document.getElementById('profWhatsapp').value.replace(/\D/g, '');
+      state.profile.agency = document.getElementById('profAgency').value.trim();
+      saveState();
+      renderAll();
+      closeModal('backupModal');
+      showToast('Perfil atualizado!');
+    });
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function handleBackdropClose(event, id, confirmDiscard) {
+      if (event.target.id !== id) return;
+      if (confirmDiscard && !confirm('Descartar alterações não salvas?')) return;
+      closeModal(id);
+    }
+
+    // =========================================================================
+    // PWA (MANIFEST DINÂMICO & SERVICE WORKER)
+    // =========================================================================
+    function openInstallModal() {
+      openModal('installModal');
+    }
+
+    function setupPWA() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#881337"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="800" font-size="220">HP</text></svg>`;
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+
+      const manifest = {
+        name: 'Hub Prime — Gestão para Corretores',
+        short_name: 'Hub Prime',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#12131a',
+        theme_color: '#881337',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(link);
+
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById('androidInstallBox').classList.remove('hidden');
+      });
+    }
+
+    async function triggerPWAInstall() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('androidInstallBox').classList.add('hidden');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
